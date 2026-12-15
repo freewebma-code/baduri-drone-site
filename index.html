@@ -210,8 +210,6 @@ dialog .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-ra
 .kakao svg{width:24px;height:24px;fill:#191600}
 @media(max-width:560px){.kakao{height:50px;padding:0 16px 0 13px;font-size:14.5px}}
 dialog[open] ~ .kakao{display:none}
-.kakao.off{opacity:0;pointer-events:none;transform:translateY(12px)}
-.kakao{transition:transform .2s,box-shadow .2s,opacity .25s}
 form{background:var(--bg);color:var(--ink);border-radius:22px;padding:clamp(22px,3.4vw,40px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;box-shadow:0 30px 80px #0006}
 @media(max-width:540px){form{grid-template-columns:minmax(0,1fr)}}
 .f{display:grid;gap:7px}
@@ -649,13 +647,5 @@ ${o.msg}`;
 }
 </script>
 <a class="kakao" href="https://pf.kakao.com/_WxkxdDX/chat" target="_blank" rel="noopener" aria-label="카카오톡으로 상담하기 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.25 0-9.5 3.3-9.5 7.4 0 2.6 1.75 4.9 4.4 6.2l-.95 3.5c-.08.3.26.54.52.37l4.15-2.75c.45.05.91.08 1.38.08 5.25 0 9.5-3.3 9.5-7.4S17.25 3.5 12 3.5z"/></svg><span>카톡 상담</span></a>
-<script>
-/* 문의 섹션이 화면에 보일 때는 떠 있는 카톡 버튼을 숨겨 '문의 보내기' 버튼을 가리지 않게 합니다 */
-(() => {
-  const k = document.querySelector('.kakao'), c = document.getElementById('contact');
-  if (!k || !c || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(([e]) => k.classList.toggle('off', e.isIntersecting), {threshold:0.25}).observe(c);
-})();
-</script>
 </body>
 </html>
