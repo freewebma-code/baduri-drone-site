@@ -401,7 +401,7 @@ footer b{color:#fff}
 <script>
 {
 /* 실제 배포 시: 폼 수신 주소(예: Formspree의 https://formspree.io/f/xxxx)를 넣으면 문의가 자동 전송됩니다 */
-const FORM_ENDPOINT = '';
+const FORM_ENDPOINT = 'https://formspree.io/f/mwlbbgnr';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
@@ -602,13 +602,13 @@ ${o.msg}`;
   let sent = false;
   if(FORM_ENDPOINT){
     try {
-      const r = await fetch(FORM_ENDPOINT, {method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'}, body: JSON.stringify({...o, kinds:o.kinds.join(', '), _subject:'촬영 의뢰 문의'})});
+      const r = await fetch(FORM_ENDPOINT, {method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'}, body: JSON.stringify({'이름/회사':o.name, '연락처':o.phone, '이메일':o.email||'-', '촬영 분야':o.kinds.join(', '), '희망 촬영일':o.date||'-', '촬영 장소':o.place||'-', '결과물':o.out, '예산':o.budget, '요청 내용':o.msg, ...(o.email ? {_replyto:o.email} : {}), _subject:`촬영 의뢰 문의 - ${o.name}`})});
       sent = r.ok;
     } catch(x) {}
   }
   form.innerHTML = sent
     ? `<div class="done"><h3>문의가 접수되었습니다</h3><p style="color:var(--mute)">${esc(o.name)}님, 남겨 주신 연락처로 하루 안에 회신드리겠습니다.</p></div>`
-    : `<div class="done"><h3>문의 내용이 준비되었습니다</h3><p style="color:var(--mute)">아직 자동 전송이 연결되지 않았습니다. 아래 내용을 복사해 이메일 freewebma@gmail.com 또는 문자 010-6510-9990으로 보내 주세요.</p><pre id="sum"></pre><button class="btn pri" type="button" id="copy">내용 복사</button></div>`;
+    : `<div class="done"><h3>문의 내용이 준비되었습니다</h3><p style="color:var(--mute)">${FORM_ENDPOINT ? '지금 자동 전송이 되지 않았습니다.' : '아직 자동 전송이 연결되지 않았습니다.'} 아래 내용을 복사해 이메일 freewebma@gmail.com 또는 문자 010-6510-9990으로 보내 주세요.</p><pre id="sum"></pre><button class="btn pri" type="button" id="copy">내용 복사</button></div>`;
   if(sent){ try { localStorage.removeItem(KEY); } catch(x) {} }
   else {
     $('sum').textContent = text;
