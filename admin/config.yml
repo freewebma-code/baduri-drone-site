@@ -5,6 +5,9 @@ backend:
   name: github
   repo: freewebma-code/baduri-drone-site
   branch: main
+  # 로그인은 Netlify에 설치해 둔 GitHub 로그인 연결을 그대로 씁니다(홈페이지는 Cloudflare에서 공개).
+  base_url: https://api.netlify.com
+  site_domain: baduri-drone-site.netlify.app
   commit_messages:
     update: "포트폴리오 수정: {{slug}}"
     uploadMedia: "사진 업로드: {{path}}"
@@ -14,8 +17,8 @@ backend:
 local_backend: true
 
 locale: ko
-site_url: https://baduri-drone-site.netlify.app   # ← 실제 주소로 바꾸세요
-display_url: https://baduri-drone-site.netlify.app
+site_url: https://baduri-drone-site.freewebma.workers.dev
+display_url: https://baduri-drone-site.freewebma.workers.dev
 
 # 관리자 화면에서 올린 사진이 저장되는 곳
 media_folder: images/uploads
