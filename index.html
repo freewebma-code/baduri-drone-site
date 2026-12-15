@@ -159,6 +159,11 @@ nav a.cta{background:#fff;color:#111;margin-left:8px}
 dialog{border:0;border-radius:20px;padding:0;max-width:min(1000px,94vw);width:100%;background:#15181a;color:#eef0f1;overflow:hidden}
 dialog::backdrop{background:#000d;backdrop-filter:blur(4px)}
 dialog img{width:100%;max-height:62vh;object-fit:cover}
+.vid{position:relative;aspect-ratio:16/9;background:#000;max-height:62vh}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.item .play{position:absolute;left:50%;top:42%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;transition:transform .3s,background .3s}
+.item .play::before{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+.item:hover .play{transform:scale(1.08);background:var(--acc)}
 dialog .body{padding:24px 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:end}
 dialog .body p{color:#aab1b6;margin-top:10px}
 dialog small{color:#8b9297;font-size:14px}
@@ -319,6 +324,7 @@ footer b{color:#fff}
 <dialog id="dlg" aria-labelledby="dlgT">
   <div style="position:relative">
     <img id="dlgImg" alt="">
+    <div class="vid" id="dlgVid" hidden></div>
     <button class="x" id="dlgX" type="button" aria-label="닫기">×</button>
   </div>
   <div class="body">
@@ -492,7 +498,9 @@ $('steps').innerHTML = steps.map(s => `<li><b>${s[0]}</b><span>${s[1]}</span></l
 /* 포트폴리오: 작업을 추가하려면 images 폴더에 사진을 넣고 이 배열에 한 줄씩 추가하세요 */
 /* 포트폴리오 목록: data/portfolio.json(관리자 화면 /admin 에서 수정)을 읽어 옵니다.
    파일을 못 읽으면 아래 기본 목록을 그대로 보여 줍니다. */
-const toWork = w => ({t:w.title||'', c:w.category||'', y:w.date||'', k:w.type||'', img:w.image||'', alt:w.alt||w.title||'', spec:w.spec||'', d:w.description||''});
+/* 유튜브 주소(watch?v=, youtu.be/, shorts/, embed/)에서 영상 ID만 꺼냅니다 */
+function ytId(u){ const m = String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ''; }
+const toWork = w => ({t:w.title||'', c:w.category||'', y:w.date||'', k:w.type||'', img:w.image||'', alt:w.alt||w.title||'', spec:w.spec||'', d:w.description||'', v:ytId(w.video)});
 let works = [{"title": "해안 리조트 홍보영상", "category": "관광 · 홍보 영상", "date": "2026.10", "type": "영상", "image": "images/resort.jpg", "alt": "청록빛 바다와 백사장, 하얀 리조트 건물", "spec": "4K 60fps · 2분 30초", "description": "리조트 전경과 해안선, 객실에서 보이는 바다를 일출 시간대에 담았습니다. 본편 1편과 SNS용 세로 영상 3편으로 납품했습니다."}, {"title": "도심 오피스 지구 항공 촬영", "category": "건축 · 부동산", "date": "2026.09", "type": "사진", "image": "images/city.jpg", "alt": "고층 빌딩이 빽빽한 도심을 내려다본 모습", "spec": "고해상도 사진 40컷", "description": "건물 외관과 주변 도로·역세권 입지를 정면, 45도, 수직 시점으로 촬영했습니다."}, {"title": "야외 웨딩 하이라이트", "category": "웨딩 · 행사", "date": "2026.10", "type": "영상", "image": "images/wedding.jpg", "alt": "하객에 둘러싸인 신부를 위에서 내려다본 흑백 사진", "spec": "4K · 하이라이트 3분", "description": "신부 입장부터 피날레까지, 하객들의 움직임과 공간의 규모를 하늘에서 함께 담았습니다."}, {"title": "산악 능선 해질녘 영상", "category": "관광 · 홍보 영상", "date": "2026.08", "type": "영상", "image": "images/mountain.jpg", "alt": "노을 아래 겹겹이 이어진 산 능선", "spec": "6K 하이퍼랩스 · 40초", "description": "해 질 무렵 겹겹의 능선을 따라 이동하는 하이퍼랩스. 지역 관광 홍보 영상의 오프닝으로 쓰였습니다."}, {"title": "태양광 발전단지 패널 점검", "category": "시설 점검", "date": "2026.07", "type": "점검", "image": "images/solar.jpg", "alt": "초록 들판에 줄지어 놓인 태양광 패널", "spec": "정사영상 + 근접 사진", "description": "단지 전체 정사영상을 만들고, 오염·파손이 의심되는 구역을 근접 촬영해 위치와 함께 보고서로 정리했습니다."}, {"title": "도심 마라톤 대회", "category": "웨딩 · 행사", "date": "2026.05", "type": "영상", "image": "images/marathon.jpg", "alt": "가로수길을 따라 달리는 마라톤 참가자들", "spec": "추적 촬영 · 하이라이트 5분", "description": "코스를 따라 선두 그룹을 추적 촬영하고, 행사 후 5분 하이라이트로 편집했습니다."}].map(toWork);
 
 let cats = [];
@@ -504,8 +512,9 @@ function render(){
   tabs.innerHTML = cats.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('');
   grid.classList.toggle('all', cur==='전체');
   grid.innerHTML = works.map((w,i) => (cur==='전체'||w.c===cur) ?
-    `<button class="item" type="button" data-i="${i}"><img src="${esc(imgSrc(w.img))}" alt="${esc(w.alt)}" loading="lazy"><span class="kind">${esc(w.k)}</span><div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>` : '').join('');
+    `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy"><span class="kind">${esc(w.k)}</span>${w.v ? '<span class="play" aria-hidden="true"></span>' : ''}<div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>` : '').join('');
 }
+const thumb = w => w.img ? imgSrc(w.img) : (w.v ? `https://i.ytimg.com/vi/${w.v}/hqdefault.jpg` : '');
 const imgSrc = p => { p = String(p||''); if (!p.includes('/')) p = 'images/' + p + '.jpg'; return p.replace(/^\/+/, ''); };
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; cur = b.dataset.c; render(); });
 $('svc').addEventListener('click', e => { const a = e.target.closest('a'); if(!a) return; cur = cats.includes(a.dataset.c) ? a.dataset.c : '전체'; render(); });
@@ -514,13 +523,16 @@ const dlg = $('dlg');
 grid.addEventListener('click', e => {
   const b = e.target.closest('.item'); if(!b) return;
   const w = works[+b.dataset.i];
-  $('dlgImg').src = imgSrc(w.img); $('dlgImg').alt = w.alt;
+  $('dlgImg').src = thumb(w); $('dlgImg').alt = w.alt;
+  $('dlgImg').hidden = !!w.v; $('dlgVid').hidden = !w.v;
+  $('dlgVid').innerHTML = w.v ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.v}?autoplay=1&rel=0" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : '';
   $('dlgT').textContent = w.t; $('dlgC').textContent = `${w.c} · ${w.y}`;
   $('dlgD').textContent = w.d; $('dlgS').textContent = w.spec;
   $('dlgGo').dataset.c = w.c;
   dlg.showModal();
 });
 $('dlgX').addEventListener('click', () => dlg.close());
+dlg.addEventListener('close', () => { $('dlgVid').innerHTML = ''; });
 dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
 fetch('data/portfolio.json', {cache:'no-cache'})
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
