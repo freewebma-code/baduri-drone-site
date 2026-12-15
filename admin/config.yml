@@ -1,0 +1,74 @@
+# 바두리 프로덕션 관리자 화면(Decap CMS) 설정
+# 배포 안내: 상위 폴더의 ADMIN-GUIDE.md 를 보세요.
+
+backend:
+  name: github
+  repo: freewebma-code/baduri-drone-site
+  branch: main
+  commit_messages:
+    update: "포트폴리오 수정: {{slug}}"
+    uploadMedia: "사진 업로드: {{path}}"
+    deleteMedia: "사진 삭제: {{path}}"
+
+# 내 컴퓨터에서 미리 시험할 때만 쓰입니다(npx decap-server). 실제 사이트에는 영향 없음.
+local_backend: true
+
+locale: ko
+site_url: https://baduri-drone-site.netlify.app   # ← 실제 주소로 바꾸세요
+display_url: https://baduri-drone-site.netlify.app
+
+# 관리자 화면에서 올린 사진이 저장되는 곳
+media_folder: images/uploads
+public_folder: images/uploads
+
+collections:
+  - name: portfolio
+    label: 포트폴리오
+    editor:
+      preview: false
+    files:
+      - name: works
+        label: 포트폴리오 목록
+        file: data/portfolio.json
+        format: json
+        fields:
+          - label: 작업 목록
+            name: works
+            widget: list
+            label_singular: 작업
+            summary: "{{fields.date}} · {{fields.title}}"
+            hint: 위에 있는 작업이 홈페이지에서도 먼저 보입니다. 끌어서 순서를 바꿀 수 있어요.
+            fields:
+              - label: 제목
+                name: title
+                widget: string
+              - label: 촬영 분야
+                name: category
+                widget: select
+                options: ["건축 · 부동산", "웨딩 · 행사", "관광 · 홍보 영상", "시설 점검"]
+              - label: 촬영 시기
+                name: date
+                widget: string
+                hint: "예: 2026.10"
+                pattern: ['^\d{4}\.\d{2}$', "2026.10 처럼 연도.월 로 적어 주세요"]
+              - label: 결과물 종류
+                name: type
+                widget: select
+                options: ["영상", "사진", "사진 + 영상", "점검"]
+              - label: 대표 사진
+                name: image
+                widget: image
+                hint: 가로 사진, 가로 1600px 이상, 2MB 이하를 권장합니다.
+              - label: 사진 설명(시각장애인용·검색용)
+                name: alt
+                widget: string
+                required: false
+                hint: "사진에 보이는 것을 짧게. 예: 청록빛 바다와 하얀 리조트 건물"
+              - label: 촬영 사양
+                name: spec
+                widget: string
+                required: false
+                hint: "예: 4K 60fps · 2분 30초"
+              - label: 작업 설명
+                name: description
+                widget: text
