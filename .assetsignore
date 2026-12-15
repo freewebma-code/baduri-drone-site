@@ -5,3 +5,4 @@ wrangler.jsonc
 ADMIN-GUIDE.md
 netlify.toml
 google-apps-script.gs
+worker.js

@@ -7,6 +7,6 @@
 
 [[redirects]]
   from = "/*"
-  to = "https://baduri-drone-site.freewebma.workers.dev/:splat"
+  to = "https://baduri.kr/:splat"
   status = 301
   force = true
