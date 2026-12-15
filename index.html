@@ -400,8 +400,9 @@ footer b{color:#fff}
 
 <script>
 {
-/* 문의 수신: Formspree(무료, 월 50건)가 받은 문의를 freewebma@gmail.com 으로 메일 보내 줍니다 */
-const FORM_ENDPOINT = 'https://formspree.io/f/mwlbbgnr';
+/* 문의 수신: 구글 Apps Script 웹 앱(무료)이 받은 문의를 freewebma@gmail.com 으로 메일 보내 줍니다.
+   코드는 google-apps-script.gs 에 있습니다. 예비: Formspree https://formspree.io/f/mwlbbgnr */
+const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwsDed1UJm1iJirVp5A6IBDEgUFkA6ZYDC-FIoGQWdlRGCIYXgt0Pl3LOJYXbDeKl60/exec';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
@@ -602,8 +603,9 @@ ${o.msg}`;
   let sent = false;
   if(FORM_ENDPOINT){
     try {
-      const r = await fetch(FORM_ENDPOINT, {method:'POST', headers:{'Accept':'application/json','Content-Type':'application/json'}, body: JSON.stringify({'이름/회사':o.name, '연락처':o.phone, '이메일':o.email||'-', '촬영 분야':o.kinds.join(', '), '희망 촬영일':o.date||'-', '촬영 장소':o.place||'-', '결과물':o.out, '예산':o.budget, '요청 내용':o.msg, ...(o.email ? {_replyto:o.email} : {}), _subject:`촬영 의뢰 문의 - ${o.name}`})});
-      sent = r.ok;
+      const r = await fetch(FORM_ENDPOINT, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({'이름/회사':o.name, '연락처':o.phone, '이메일':o.email||'-', '촬영 분야':o.kinds.join(', '), '희망 촬영일':o.date||'-', '촬영 장소':o.place||'-', '결과물':o.out, '예산':o.budget, '요청 내용':o.msg, ...(o.email ? {_replyto:o.email} : {}), _subject:`촬영 의뢰 문의 - ${o.name}`})});
+      const j = await r.json().catch(() => ({}));
+      sent = r.ok && j.ok === true;
     } catch(x) {}
   }
   form.innerHTML = sent

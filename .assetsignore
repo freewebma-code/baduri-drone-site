@@ -4,3 +4,4 @@ wrangler.jsonc
 .claude
 ADMIN-GUIDE.md
 netlify.toml
+google-apps-script.gs
