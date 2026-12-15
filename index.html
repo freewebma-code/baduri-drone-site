@@ -163,6 +163,8 @@ dialog img{width:100%;max-height:62vh;object-fit:cover}
 .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000;max-height:62vh}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .item .play{position:absolute;left:50%;top:42%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;transition:transform .3s,background .3s}
+.more{display:flex;justify-content:center;margin-top:32px}
+.more .btn{min-width:200px}
 .item .play::before{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
 .item:hover .play{transform:scale(1.08);background:var(--acc)}
 dialog .body{padding:24px 28px 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:end}
@@ -318,6 +320,7 @@ footer b{color:#fff}
       <div class="tabs" id="tabs" role="group" aria-label="분야 선택"></div>
     </div>
     <div class="grid all" id="grid"></div>
+    <div class="more"><button class="btn ghost" type="button" id="more" hidden></button></div>
     <p class="note">작업 사례는 예시이며, 사진은 Unsplash의 무료 이미지입니다. 실제 촬영본으로 바꿔 넣으면 됩니다.</p>
   </div>
 </section>
@@ -506,19 +509,27 @@ let works = [{"title": "해안 리조트 홍보영상", "category": "관광 · �
 
 let cats = [];
 let cur = '전체';
-const tabs = $('tabs'), grid = $('grid');
+/* 처음엔 PAGE개만 보여 주고, '더 보기'를 누를 때마다 PAGE개씩 더 펼칩니다. */
+const PAGE = 6;
+let pfShown = PAGE;
+const tabs = $('tabs'), grid = $('grid'), more = $('more');
 function render(){
   cats = ['전체', ...new Set(works.map(w => w.c).filter(Boolean))];
   if (!cats.includes(cur)) cur = '전체';
   tabs.innerHTML = cats.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('');
   grid.classList.toggle('all', cur==='전체');
-  grid.innerHTML = works.map((w,i) => (cur==='전체'||w.c===cur) ?
-    `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy"><span class="kind">${esc(w.k)}</span>${w.v ? '<span class="play" aria-hidden="true"></span>' : ''}<div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>` : '').join('');
+  const list = works.map((w,i) => [w,i]).filter(([w]) => cur==='전체'||w.c===cur);
+  grid.innerHTML = list.slice(0, pfShown).map(([w,i]) =>
+    `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy"><span class="kind">${esc(w.k)}</span>${w.v ? '<span class="play" aria-hidden="true"></span>' : ''}<div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>`).join('');
+  const rest = list.length - pfShown;
+  more.hidden = rest <= 0;
+  more.textContent = `더 보기 (${rest}개 더)`;
 }
+more.addEventListener('click', () => { pfShown += PAGE; render(); });
 const thumb = w => w.img ? imgSrc(w.img) : (w.v ? `https://i.ytimg.com/vi/${w.v}/hqdefault.jpg` : '');
 const imgSrc = p => { p = String(p||''); if (!p.includes('/')) p = 'images/' + p + '.jpg'; return p.replace(/^\/+/, ''); };
-tabs.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; cur = b.dataset.c; render(); });
-$('svc').addEventListener('click', e => { const a = e.target.closest('a'); if(!a) return; cur = cats.includes(a.dataset.c) ? a.dataset.c : '전체'; render(); });
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; cur = b.dataset.c; pfShown = PAGE; render(); });
+$('svc').addEventListener('click', e => { const a = e.target.closest('a'); if(!a) return; cur = cats.includes(a.dataset.c) ? a.dataset.c : '전체'; pfShown = PAGE; render(); });
 
 const dlg = $('dlg');
 grid.addEventListener('click', e => {
