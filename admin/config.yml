@@ -58,7 +58,14 @@ collections:
               - label: 대표 사진
                 name: image
                 widget: image
-                hint: 가로 사진, 가로 1600px 이상, 2MB 이하를 권장합니다.
+                required: false
+                hint: 가로 사진, 가로 1600px 이상, 2MB 이하를 권장합니다. 유튜브 영상만 올릴 땐 비워 두면 영상 썸네일이 자동으로 쓰여요.
+              - label: 유튜브 영상 주소
+                name: video
+                widget: string
+                required: false
+                hint: "예: https://www.youtube.com/watch?v=... 넣으면 홈페이지에서 누를 때 영상이 재생됩니다."
+                pattern: ['^$|^https?://(www\.|m\.)?(youtube\.com|youtu\.be)/.+', "유튜브 주소를 넣어 주세요"]
               - label: 사진 설명(시각장애인용·검색용)
                 name: alt
                 widget: string
