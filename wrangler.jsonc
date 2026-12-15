@@ -3,6 +3,7 @@
   "name": "baduri-drone-site",
   "compatibility_date": "2026-12-01",
   "main": "worker.js",
+  "workers_dev": true,
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
