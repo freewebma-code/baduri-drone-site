@@ -532,15 +532,19 @@ grid.addEventListener('click', e => {
   $('dlgGo').dataset.c = w.c;
   dlg.showModal();
 });
-$('dlgX').addEventListener('click', () => dlg.close());
-dlg.addEventListener('close', () => { $('dlgVid').innerHTML = ''; });
-dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
+/* 창을 닫을 때(×, 바깥 클릭, Esc, 문의하기) 영상도 반드시 멈춥니다 */
+const stopVid = () => { $('dlgVid').innerHTML = ''; };
+const closeDlg = () => { stopVid(); if (dlg.open) dlg.close(); };
+$('dlgX').addEventListener('click', closeDlg);
+dlg.addEventListener('close', stopVid);
+dlg.addEventListener('cancel', stopVid);
+dlg.addEventListener('click', e => { if(e.target === dlg) closeDlg(); });
 fetch('data/portfolio.json', {cache:'no-cache'})
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(j => { if (Array.isArray(j.works) && j.works.length){ works = j.works.map(toWork); render(); } })
   .catch(() => {});
 $('dlgGo').addEventListener('click', e => {
-  dlg.close();
+  closeDlg();
   const box = document.querySelector(`#kinds input[value="${CSS.escape(e.currentTarget.dataset.c)}"]`);
   if(box) box.checked = true;
 });
