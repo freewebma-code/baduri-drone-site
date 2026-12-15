@@ -1,0 +1,12 @@
+# Netlify 주소는 관리자 화면 전용입니다. 그 밖의 주소로 오는 방문자는 Cloudflare 홈페이지로 보냅니다.
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "https://baduri-drone-site.freewebma.workers.dev/:splat"
+  status = 301
+  force = true
