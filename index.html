@@ -526,7 +526,7 @@ grid.addEventListener('click', e => {
   const w = works[+b.dataset.i];
   $('dlgImg').src = thumb(w); $('dlgImg').alt = w.alt;
   $('dlgImg').hidden = !!w.v; $('dlgVid').hidden = !w.v;
-  $('dlgVid').innerHTML = w.v ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.v}?autoplay=1&rel=0" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : '';
+  $('dlgVid').innerHTML = w.v ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.v}?autoplay=1&mute=1&playsinline=1&rel=0" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : '';
   $('dlgT').textContent = w.t; $('dlgC').textContent = `${w.c} · ${w.y}`;
   $('dlgD').textContent = w.d; $('dlgS').textContent = w.spec;
   $('dlgGo').dataset.c = w.c;
