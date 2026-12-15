@@ -544,13 +544,23 @@ grid.addEventListener('click', e => {
   const w = works[+b.dataset.i];
   $('dlgImg').src = thumb(w); $('dlgImg').alt = w.alt;
   $('dlgImg').hidden = !!w.v; $('dlgVid').hidden = !w.v;
-  $('dlgVid').innerHTML = w.v ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.v}?autoplay=1&playsinline=1&rel=0" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : '';
+  $('dlgVid').innerHTML = w.v ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.v}?autoplay=1&playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : '';
+  if (w.v) noCaptions($('dlgVid').querySelector('iframe'));
   $('dlgT').textContent = w.t; $('dlgC').textContent = `${w.c} · ${w.y}`;
   $('dlgD').textContent = w.d; $('dlgS').textContent = w.spec;
   $('dlgGo').dataset.c = w.c;
   dlg.showModal();
 });
 /* 창을 닫을 때(×, 바깥 클릭, Esc, 문의하기) 영상도 반드시 멈춥니다 */
+/* 영상이 열릴 때 자막(자동 생성 자막 포함)을 꺼 둡니다. 보는 사람이 CC 버튼으로 다시 켤 수 있어요. */
+function noCaptions(f){
+  const send = (func, args=[]) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event:'command', func, args}), '*');
+  const off = () => { send('unloadModule', ['captions']); send('unloadModule', ['cc']); };
+  f.addEventListener('load', () => {
+    f.contentWindow.postMessage(JSON.stringify({event:'listening', id:1}), '*');
+    [300, 1200, 2500, 5000].forEach(ms => setTimeout(off, ms));
+  });
+}
 const stopVid = () => { $('dlgVid').innerHTML = ''; };
 const closeDlg = () => { stopVid(); if (dlg.open) dlg.close(); };
 $('dlgX').addEventListener('click', closeDlg);
