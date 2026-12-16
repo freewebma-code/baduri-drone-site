@@ -541,7 +541,7 @@ function render(){
   grid.classList.toggle('all', cur==='전체');
   const list = works.map((w,i) => [w,i]).filter(([w]) => cur==='전체'||w.c===cur);
   grid.innerHTML = list.slice(0, pfShown).map(([w,i]) =>
-    `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy" onload="if(this.naturalWidth<200&&this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="kind">${esc(w.k)}</span>${w.v ? '<span class="play" aria-hidden="true"></span>' : ''}<div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>`).join('');
+    `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy" onload="if(this.naturalWidth<200&&this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="kind">${esc(w.k)}</span><div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>`).join('');
   const rest = list.length - pfShown;
   more.hidden = rest <= 0;
   more.textContent = '더 보기';
