@@ -5,8 +5,10 @@ backend:
   name: github
   repo: freewebma-code/baduri-drone-site
   branch: main
-  # 관리자 화면은 https://baduri-drone-site.netlify.app/admin 에서 엽니다(로그인 연결이 Netlify에 있음).
-  # 손님용 홈페이지는 Cloudflare 주소에서 공개됩니다.
+  # 관리자 화면은 https://baduri.kr/admin 에서 엽니다.
+  # GitHub 로그인은 홈페이지(worker.js)의 /auth 가 처리합니다. 열쇠는 Cloudflare '변수 및 암호'에 있습니다.
+  base_url: https://baduri.kr
+  auth_endpoint: auth
   commit_messages:
     update: "포트폴리오 수정: {{slug}}"
     uploadMedia: "사진 업로드: {{path}}"
