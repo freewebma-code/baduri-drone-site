@@ -572,16 +572,20 @@ function noCaptions(f){
     [300, 1200, 2500, 5000].forEach(ms => setTimeout(off, ms));
   });
 }
-/* 영상이 소리와 함께 자동 재생되지 않으면(사파리·아이폰 등) 소리 없이라도 바로 재생하고 '소리 켜기' 버튼을 보여 줍니다. */
-let ytState = -1, ytWin = null;
+/* 모든 포트폴리오 영상(기존·새로 올리는 것 모두)에 자동으로 적용됩니다.
+   1) 소리와 함께 자동 재생을 먼저 시도합니다.
+   2) 브라우저가 막으면(사파리·아이폰 등) 소리 없이 재생을 시작한 뒤, 곧바로 소리를 자동으로 켜 봅니다.
+   3) 그래도 브라우저가 소리를 막으면 소리 없이 계속 재생하고 '소리 켜기' 버튼을 보여 줍니다. */
+let ytState = -1, ytMuted = null, ytWin = null;
 window.addEventListener('message', e => {
   if (!ytWin || e.source !== ytWin) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const s = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
   if (typeof s === 'number') ytState = s;
+  if (d && d.info && typeof d.info.muted === 'boolean') ytMuted = d.info.muted;
 });
 function autoPlay(f){
-  ytState = -1; ytWin = null;
+  ytState = -1; ytMuted = null; ytWin = null;
   const send = (func, args=[]) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event:'command', func, args}), '*');
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'unmute'; btn.hidden = true; btn.textContent = '🔊 소리 켜기';
@@ -590,10 +594,19 @@ function autoPlay(f){
   f.addEventListener('load', () => {
     ytWin = f.contentWindow;
     send('playVideo');
-    setTimeout(() => {
-      if (!f.isConnected || ytState === 1 || ytState === 3) return;
-      send('mute'); send('playVideo'); btn.hidden = false;
-    }, 1800);
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      await wait(1800);
+      if (!f.isConnected || ytState === 1 || ytState === 3) return;      // 소리와 함께 잘 재생 중
+      send('mute'); send('playVideo');                                    // 소리 없이 먼저 재생
+      await wait(1200);
+      if (!f.isConnected) return;
+      send('unMute'); send('setVolume', [100]);                           // 소리 자동으로 켜 보기
+      await wait(1000);
+      if (!f.isConnected) return;
+      if (ytState === 1 && ytMuted === false) return;                     // 소리까지 성공
+      send('mute'); send('playVideo'); btn.hidden = false;                // 막히면 소리 없이 재생 + 버튼
+    })();
   });
 }
 const stopVid = () => { $('dlgVid').innerHTML = ''; };
