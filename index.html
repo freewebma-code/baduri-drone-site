@@ -576,16 +576,16 @@ function noCaptions(f){
    1) 소리와 함께 자동 재생을 먼저 시도합니다.
    2) 브라우저가 막으면(사파리·아이폰 등) 소리 없이 재생을 시작한 뒤, 곧바로 소리를 자동으로 켜 봅니다.
    3) 그래도 브라우저가 소리를 막으면 소리 없이 계속 재생하고 '소리 켜기' 버튼을 보여 줍니다. */
-let ytState = -1, ytMuted = null, ytWin = null;
+let ytState = -1, ytMuted = null, ytWin = null, ytStarted = false;
 window.addEventListener('message', e => {
   if (!ytWin || e.source !== ytWin) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   const s = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
-  if (typeof s === 'number') ytState = s;
+  if (typeof s === 'number') { ytState = s; if (s === 1 || s === 3) ytStarted = true; }
   if (d && d.info && typeof d.info.muted === 'boolean') ytMuted = d.info.muted;
 });
 function autoPlay(f){
-  ytState = -1; ytMuted = null; ytWin = null;
+  ytState = -1; ytMuted = null; ytWin = null; ytStarted = false;
   const send = (func, args=[]) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event:'command', func, args}), '*');
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'unmute'; btn.hidden = true; btn.textContent = '🔊 소리 켜기';
@@ -593,19 +593,21 @@ function autoPlay(f){
   f.after(btn);
   f.addEventListener('load', () => {
     ytWin = f.contentWindow;
-    send('playVideo');
+    send('unMute'); send('setVolume', [100]); send('playVideo');
     const wait = ms => new Promise(r => setTimeout(r, ms));
     (async () => {
-      await wait(1800);
-      if (!f.isConnected || ytState === 1 || ytState === 3) return;      // 소리와 함께 잘 재생 중
-      send('mute'); send('playVideo');                                    // 소리 없이 먼저 재생
-      await wait(1200);
+      // 영상이 무겁거나 인터넷이 느려 로딩(버퍼링)이 길어도 기다립니다. 재생이 '시작조차 못 한' 경우만 브라우저가 막은 것으로 봅니다.
+      for (let t = 0; t < 4000 && !ytStarted; t += 250) await wait(250);
+      if (!f.isConnected || ytStarted) return;                            // 소리와 함께 정상 재생 → 아무것도 안 함
+      send('mute'); send('playVideo');                                    // 막혔으면 소리 없이 먼저 재생
+      for (let t = 0; t < 4000 && ytState !== 1; t += 250) await wait(250);
       if (!f.isConnected) return;
       send('unMute'); send('setVolume', [100]);                           // 소리 자동으로 켜 보기
-      await wait(1000);
+      await wait(1500);
       if (!f.isConnected) return;
-      if (ytState === 1 && ytMuted === false) return;                     // 소리까지 성공
-      send('mute'); send('playVideo'); btn.hidden = false;                // 막히면 소리 없이 재생 + 버튼
+      if (ytState === 2 || ytMuted === true) {                            // 브라우저가 소리를 막음
+        send('mute'); send('playVideo'); btn.hidden = false;              // 소리 없이 계속 재생 + 버튼
+      }
     })();
   });
 }
