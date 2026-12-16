@@ -544,7 +544,7 @@ function render(){
     `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy" onload="if(this.naturalWidth<200&&this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="kind">${esc(w.k)}</span>${w.v ? '<span class="play" aria-hidden="true"></span>' : ''}<div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>`).join('');
   const rest = list.length - pfShown;
   more.hidden = rest <= 0;
-  more.textContent = `더 보기 (${rest}개 더)`;
+  more.textContent = '더 보기';
 }
 more.addEventListener('click', () => { pfShown += PAGE; render(); });
 const thumb = w => w.img ? imgSrc(w.img) : (w.v ? `https://i.ytimg.com/vi/${w.v}/maxresdefault.jpg` : '');
