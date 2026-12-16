@@ -171,6 +171,8 @@ dialog img{width:100%;max-height:62vh;object-fit:cover}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .unmute{position:absolute;left:16px;bottom:56px;z-index:2;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 8px 24px #0006}
 .unmute[hidden]{display:none}
+.ytpre{position:absolute;inset:0}
+.ytpre[hidden]{display:none}
 .item .play{position:absolute;left:50%;top:42%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;transition:transform .3s,background .3s}
 .more{display:flex;justify-content:center;margin-top:clamp(32px,4vw,48px)}
 .more:has([hidden]){display:none}
@@ -555,7 +557,6 @@ grid.addEventListener('click', e => {
   const w = works[+b.dataset.i];
   $('dlgImg').src = thumb(w); $('dlgImg').alt = w.alt;
   $('dlgImg').hidden = !!w.v; $('dlgVid').hidden = !w.v;
-  $('dlgVid').innerHTML = '';
   if (w.v) openVideo(w);
   $('dlgT').textContent = w.t; $('dlgC').textContent = `${w.c} · ${w.y}`;
   $('dlgD').textContent = w.d; $('dlgS').textContent = w.spec;
@@ -590,78 +591,137 @@ function loadYtApi(){
 loadYtApi().catch(() => {});   // 홈페이지가 열릴 때 미리 불러 두어 영상이 빨리 뜨게 합니다
 const ytParams = (extra='') => `autoplay=1&playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3${extra}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// 아이폰·아이패드는 소리 나는 영상의 자동 재생을 항상 막으므로, 처음부터 소리 없이 시작한 뒤 소리를 켜 봅니다.
+// 아이폰·아이패드는 '누른 직후'에만 소리 재생을 허락합니다.
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const PV = { playsinline: 1, rel: 0, cc_load_policy: 0, iv_load_policy: 3, origin: location.origin };
+
+/* 미리 준비해 두는 플레이어: 포트폴리오가 화면 가까이 오면 유튜브 플레이어를 미리 만들어 둡니다.
+   그러면 영상을 누르는 '그 순간' 바로 소리와 함께 재생을 시작할 수 있어, 아이폰에서도 영상 무게와 상관없이 소리가 납니다. */
+let pre = null, preReady = false, preListener = null;
+function preparePlayer(){
+  if (pre) return;
+  loadYtApi().then(() => {
+    if (pre) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'ytPre'; wrap.className = 'ytpre'; wrap.hidden = true;
+    const mount = document.createElement('div');
+    wrap.append(mount); $('dlgVid').prepend(wrap);
+    pre = new YT.Player(mount, {
+      host: 'https://www.youtube.com', width: '100%', height: '100%', playerVars: PV,
+      events: {
+        onReady: () => { preReady = true; },
+        onStateChange: e => { preListener && preListener(e.data); }
+      }
+    });
+    const f = pre.getIframe && pre.getIframe();
+    if (f) { f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); f.setAttribute('allowfullscreen', ''); }
+  }).catch(() => {});
+}
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { preparePlayer(); io.disconnect(); } }, { rootMargin: '1200px 0px' });
+  io.observe(grid);
+} else preparePlayer();
+grid.addEventListener('pointerdown', preparePlayer, { passive: true });
+
+function clearVid(){
+  const box = $('dlgVid');
+  box.querySelectorAll('.tmp, .unmute').forEach(n => n.remove());
+  const w = $('ytPre'); if (w) w.hidden = true;
+}
 
 function openVideo(w){
   const token = ++playToken, box = $('dlgVid');
+  const alive = () => token === playToken;
+  clearVid();
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'unmute'; btn.hidden = true; btn.textContent = '🔊 소리 켜기';
-  const mount = document.createElement('div');
-  box.append(mount, btn);
-  const alive = () => token === playToken;
-  // 공식 플레이어를 못 불러오면(차단 등) 일반 방식으로 재생합니다.
+  box.append(btn);
+  // 공식 플레이어를 못 쓰면(차단 등) 일반 방식으로 재생합니다.
   const plain = (muted) => {
     if (!alive()) return;
-    box.innerHTML = `<iframe src="${YT_HOST}/embed/${w.v}?${ytParams(muted ? '&mute=1' : '')}" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    clearVid();
+    box.insertAdjacentHTML('beforeend', `<iframe class="tmp" src="${YT_HOST}/embed/${w.v}?${ytParams(muted ? '&mute=1' : '')}" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`);
   };
+
+  // ① 미리 준비된 플레이어가 있으면: 누른 순간 바로 소리와 함께 재생
+  if (pre && preReady) {
+    const p = pre;
+    let state = -1;
+    preListener = s => { if (alive()) state = s; };
+    $('ytPre').hidden = false;
+    const f = p.getIframe && p.getIframe(); if (f) f.title = w.t;
+    p.unMute(); p.setVolume(100);
+    p.loadVideoById({ videoId: w.v });
+    btn.addEventListener('click', () => { p.unMute(); p.setVolume(100); p.playVideo(); btn.hidden = true; });
+    watch(p, () => state, alive, btn, plain, false);
+    return;
+  }
+
+  // ② 아직 준비 전이면(페이지를 열자마자 누른 경우 등): 새 플레이어를 만들어 재생
+  const mount = document.createElement('div');
+  mount.className = 'tmp';
+  box.append(mount);
   loadYtApi().then(() => {
     if (!alive()) return;
     let state = -1, ready = false;
-    // 사파리 등에서 유튜브 플레이어가 '준비됨' 신호를 끝내 못 보내는 경우가 있어, 신호와 상관없이 시간으로도 확인합니다.
+    // 유튜브 플레이어가 '준비됨' 신호를 끝내 못 보내는 경우를 대비해 시간으로도 확인합니다.
     setTimeout(() => { if (alive() && !ready) plain(true); }, 3500);
     player = new YT.Player(mount, {
       host: 'https://www.youtube.com', videoId: w.v, width: '100%', height: '100%',
-      playerVars: { autoplay: 1, mute: IOS ? 1 : 0, playsinline: 1, rel: 0, cc_load_policy: 0, iv_load_policy: 3, origin: location.origin },
+      playerVars: { ...PV, autoplay: 1, mute: IOS ? 1 : 0 },
       events: {
-        onReady: e => { ready = true; run(e.target); },
+        onReady: e => { ready = true; watch(e.target, () => state, alive, btn, plain, IOS); },
         onStateChange: e => { state = e.data; }
       }
     });
     const p = player;
     const f = p.getIframe && p.getIframe();
-    if (f) { f.title = w.t; f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); f.setAttribute('allowfullscreen', ''); }
+    if (f) { f.classList.add('tmp'); f.title = w.t; f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); f.setAttribute('allowfullscreen', ''); }
     btn.addEventListener('click', () => { p.unMute(); p.setVolume(100); p.playVideo(); btn.hidden = true; });
-    const noCc = () => { try { p.unloadModule('captions'); p.unloadModule('cc'); } catch {} };
-    async function run(p){
-      [300, 1200, 2500, 5000].forEach(ms => setTimeout(noCc, ms));
-      // 재생 상태: -1 시작 전 · 0 끝 · 1 재생 중 · 2 일시정지 · 3 로딩 중 · 5 대기
-      // 재생(1)될 때까지 기다리되, 로딩 중(3)이면 무거운 영상이라도 최대 12초 기다립니다.
-      // 2.5초가 지났는데 로딩도 재생도 아니면(-1·5·2) 브라우저가 막은 것으로 봅니다.
-      const waitPlay = async (max) => {
-        for (let t = 0; t < max; t += 250) {
-          if (!alive() || state === 1) return state === 1;
-          if (t >= 2500 && state !== 3) return false;
-          await sleep(250);
-        }
-        return state === 1;
-      };
-      let ok = false;
-      if (!IOS) { p.unMute(); p.setVolume(100); p.playVideo(); ok = await waitPlay(12000); }   // 1) 소리와 함께
-      if (!alive()) return;
-      if (ok) return;                                                                          // 소리와 함께 정상 재생
-      if (state === 3) return;                                                                 // 아직 로딩 중 → 건드리지 않음
-      p.mute(); p.playVideo();                                                                 // 2) 소리 없이 시작
-      if (!(await waitPlay(12000))) { if (alive() && state !== 3) plain(true); return; }       //    안 되면 소리 없는 자동 재생 주소로
-      p.unMute(); p.setVolume(100);                                                            // 3) 소리 자동으로 켜 보기
-      // 소리를 켠 직후 무거운 영상(4K 등)은 잠깐 다시 로딩(3)할 수 있어요. 로딩은 '막힘'이 아니므로 끝날 때까지 기다립니다.
-      // 일시정지(2)되거나 다시 음소거되면 그때만 브라우저가 소리를 막은 것으로 봅니다.
-      let blocked = false;
-      for (let t = 0; t < 15000; t += 250) {
-        await sleep(250);
-        if (!alive()) return;
-        const s = p.getPlayerState();
-        if (s === 2 || s === 5 || s === -1 || p.isMuted()) { if (t >= 750) { blocked = true; break; } continue; }
-        if (s === 1 && t >= 1500) break;                                                      // 소리와 함께 1.5초 이상 잘 재생
-      }
-      if (blocked) { p.mute(); p.playVideo(); btn.hidden = false; }                          // 막히면 소리 없이 계속 + 버튼
-    }
   }).catch(() => plain(false));
 }
+
+/* 재생 확인(모든 영상 공통)
+   재생 상태: -1 시작 전 · 0 끝 · 1 재생 중 · 2 일시정지 · 3 로딩 중 · 5 대기
+   - 로딩 중(3)은 '막힘'이 아닙니다. 무거운 영상(4K 등)이라도 끝까지 기다립니다.
+   - 소리와 함께 재생이 막히면 소리 없이 시작한 뒤 소리를 다시 켜 보고,
+     그래도 막히면 소리 없이 계속 재생하며 '🔊 소리 켜기' 버튼을 보여 줍니다. */
+async function watch(p, st, alive, btn, plain, startMuted){
+  const noCc = () => { try { p.unloadModule('captions'); p.unloadModule('cc'); } catch {} };
+  [300, 1200, 2500, 5000].forEach(ms => setTimeout(() => alive() && noCc(), ms));
+  const waitPlay = async (max) => {
+    for (let t = 0; t < max; t += 250) {
+      if (!alive() || st() === 1) return st() === 1;
+      if (t >= 2500 && st() !== 3) return false;
+      await sleep(250);
+    }
+    return st() === 1;
+  };
+  if (!startMuted) {
+    p.unMute(); p.setVolume(100); p.playVideo();
+    const ok = await waitPlay(15000);
+    if (!alive() || ok || st() === 3) return;               // 소리와 함께 정상 재생(또는 아직 로딩 중)
+  }
+  p.mute(); p.playVideo();                                  // 소리 없이 시작
+  if (!(await waitPlay(15000))) { if (alive() && st() !== 3) plain(true); return; }
+  p.unMute(); p.setVolume(100);                             // 소리 다시 켜 보기
+  let blocked = false;
+  for (let t = 0; t < 15000; t += 250) {
+    await sleep(250);
+    if (!alive()) return;
+    const s = p.getPlayerState();
+    if (s === 2 || s === 5 || s === -1 || p.isMuted()) { if (t >= 750) { blocked = true; break; } continue; }
+    if (s === 1 && t >= 1500) break;
+  }
+  if (blocked) { p.mute(); p.playVideo(); btn.hidden = false; }
+}
+
 const stopVid = () => {
   playToken++;
+  preListener = null;
+  try { pre && preReady && pre.stopVideo(); } catch {}
   try { player && player.destroy(); } catch {}
-  player = null; $('dlgVid').innerHTML = '';
+  player = null; clearVid();
 };
 const closeDlg = () => { stopVid(); if (dlg.open) dlg.close(); };
 $('dlgX').addEventListener('click', closeDlg);
