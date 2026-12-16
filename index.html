@@ -153,6 +153,7 @@ nav a.cta{background:#fff;color:#111;margin-left:8px}
 @media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.grid.all .item:first-child{grid-column:auto;grid-row:auto}}
 .item{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:var(--dark2);isolation:isolate}
 .grid.all .item:first-child{aspect-ratio:auto;min-height:100%}
+@media(max-width:560px){.grid.all .item:first-child{aspect-ratio:16/9;min-height:0}}
 .item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .7s}
 .item::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0000 45%,#000d)}
 .item:hover img{transform:scale(1.04)}
@@ -168,6 +169,8 @@ dialog img{width:100%;max-height:62vh;object-fit:cover}
 [hidden]{display:none!important}
 .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000;max-height:62vh}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.unmute{position:absolute;left:16px;bottom:56px;z-index:2;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 8px 24px #0006}
+.unmute[hidden]{display:none}
 .item .play{position:absolute;left:50%;top:42%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;transition:transform .3s,background .3s}
 .more{display:flex;justify-content:center;margin-top:clamp(32px,4vw,48px)}
 .more:has([hidden]){display:none}
@@ -553,7 +556,7 @@ grid.addEventListener('click', e => {
   $('dlgImg').src = thumb(w); $('dlgImg').alt = w.alt;
   $('dlgImg').hidden = !!w.v; $('dlgVid').hidden = !w.v;
   $('dlgVid').innerHTML = w.v ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.v}?autoplay=1&playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${esc(w.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : '';
-  if (w.v) noCaptions($('dlgVid').querySelector('iframe'));
+  if (w.v) { const f = $('dlgVid').querySelector('iframe'); noCaptions(f); autoPlay(f); }
   $('dlgT').textContent = w.t; $('dlgC').textContent = `${w.c} · ${w.y}`;
   $('dlgD').textContent = w.d; $('dlgS').textContent = w.spec;
   $('dlgGo').dataset.c = w.c;
@@ -567,6 +570,30 @@ function noCaptions(f){
   f.addEventListener('load', () => {
     f.contentWindow.postMessage(JSON.stringify({event:'listening', id:1}), '*');
     [300, 1200, 2500, 5000].forEach(ms => setTimeout(off, ms));
+  });
+}
+/* 영상이 소리와 함께 자동 재생되지 않으면(사파리·아이폰 등) 소리 없이라도 바로 재생하고 '소리 켜기' 버튼을 보여 줍니다. */
+let ytState = -1, ytWin = null;
+window.addEventListener('message', e => {
+  if (!ytWin || e.source !== ytWin) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+  const s = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
+  if (typeof s === 'number') ytState = s;
+});
+function autoPlay(f){
+  ytState = -1; ytWin = null;
+  const send = (func, args=[]) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({event:'command', func, args}), '*');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'unmute'; btn.hidden = true; btn.textContent = '🔊 소리 켜기';
+  btn.addEventListener('click', () => { send('unMute'); send('setVolume', [100]); send('playVideo'); btn.hidden = true; });
+  f.after(btn);
+  f.addEventListener('load', () => {
+    ytWin = f.contentWindow;
+    send('playVideo');
+    setTimeout(() => {
+      if (!f.isConnected || ytState === 1 || ytState === 3) return;
+      send('mute'); send('playVideo'); btn.hidden = false;
+    }, 1800);
   });
 }
 const stopVid = () => { $('dlgVid').innerHTML = ''; };
