@@ -590,6 +590,8 @@ function loadYtApi(){
 loadYtApi().catch(() => {});   // 홈페이지가 열릴 때 미리 불러 두어 영상이 빨리 뜨게 합니다
 const ytParams = (extra='') => `autoplay=1&playsinline=1&rel=0&cc_load_policy=0&iv_load_policy=3${extra}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 아이폰·아이패드는 소리 나는 영상의 자동 재생을 항상 막으므로, 처음부터 소리 없이 시작한 뒤 소리를 켜 봅니다.
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function openVideo(w){
   const token = ++playToken, box = $('dlgVid');
@@ -605,15 +607,15 @@ function openVideo(w){
   };
   loadYtApi().then(() => {
     if (!alive()) return;
-    let state = -1, started = false, ready = false;
+    let state = -1, ready = false;
     // 사파리 등에서 유튜브 플레이어가 '준비됨' 신호를 끝내 못 보내는 경우가 있어, 신호와 상관없이 시간으로도 확인합니다.
     setTimeout(() => { if (alive() && !ready) plain(true); }, 3500);
     player = new YT.Player(mount, {
       host: 'https://www.youtube.com', videoId: w.v, width: '100%', height: '100%',
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, cc_load_policy: 0, iv_load_policy: 3, origin: location.origin },
+      playerVars: { autoplay: 1, mute: IOS ? 1 : 0, playsinline: 1, rel: 0, cc_load_policy: 0, iv_load_policy: 3, origin: location.origin },
       events: {
         onReady: e => { ready = true; run(e.target); },
-        onStateChange: e => { state = e.data; if (state === 1 || state === 3) started = true; }
+        onStateChange: e => { state = e.data; }
       }
     });
     const p = player;
@@ -623,17 +625,28 @@ function openVideo(w){
     const noCc = () => { try { p.unloadModule('captions'); p.unloadModule('cc'); } catch {} };
     async function run(p){
       [300, 1200, 2500, 5000].forEach(ms => setTimeout(noCc, ms));
-      p.unMute(); p.setVolume(100); p.playVideo();
-      for (let t = 0; t < 4000 && !started; t += 250) await sleep(250);   // 로딩이 길어도 기다림
-      if (!alive() || started) return;                                        // 소리와 함께 정상 재생
-      p.mute(); p.playVideo();                                                // 막힘 → 소리 없이 시작
-      for (let t = 0; t < 4000 && state !== 1; t += 250) await sleep(250);
+      // 재생 상태: -1 시작 전 · 0 끝 · 1 재생 중 · 2 일시정지 · 3 로딩 중 · 5 대기
+      // 재생(1)될 때까지 기다리되, 로딩 중(3)이면 무거운 영상이라도 최대 12초 기다립니다.
+      // 2.5초가 지났는데 로딩도 재생도 아니면(-1·5·2) 브라우저가 막은 것으로 봅니다.
+      const waitPlay = async (max) => {
+        for (let t = 0; t < max; t += 250) {
+          if (!alive() || state === 1) return state === 1;
+          if (t >= 2500 && state !== 3) return false;
+          await sleep(250);
+        }
+        return state === 1;
+      };
+      let ok = false;
+      if (!IOS) { p.unMute(); p.setVolume(100); p.playVideo(); ok = await waitPlay(12000); }   // 1) 소리와 함께
       if (!alive()) return;
-      if (state !== 1) { plain(true); return; }                               // 그래도 안 되면 소리 없는 자동 재생 주소로
-      p.unMute(); p.setVolume(100);                                           // 소리 자동으로 켜 보기
+      if (ok) return;                                                                          // 소리와 함께 정상 재생
+      if (state === 3) return;                                                                 // 아직 로딩 중 → 건드리지 않음
+      p.mute(); p.playVideo();                                                                 // 2) 소리 없이 시작
+      if (!(await waitPlay(12000))) { if (alive() && state !== 3) plain(true); return; }       //    안 되면 소리 없는 자동 재생 주소로
+      p.unMute(); p.setVolume(100);                                                            // 3) 소리 자동으로 켜 보기
       await sleep(1500);
       if (!alive()) return;
-      if (p.getPlayerState() !== 1 || p.isMuted()) { p.mute(); p.playVideo(); btn.hidden = false; }
+      if (p.getPlayerState() !== 1 || p.isMuted()) { p.mute(); p.playVideo(); btn.hidden = false; }   // 막히면 소리 없이 계속 + 버튼
     }
   }).catch(() => plain(false));
 }
