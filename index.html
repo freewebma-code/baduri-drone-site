@@ -583,13 +583,16 @@ let cur = '전체';
 /* 처음엔 PAGE개만 보여 주고, '더 보기'를 누를 때마다 PAGE개씩 더 펼칩니다. */
 const PAGE = 6;
 let pfShown = PAGE;
+let shuf = null;
 const tabs = $('tabs'), grid = $('grid'), more = $('more');
 function render(){
   cats = ['전체', ...new Set(works.map(w => w.c).filter(Boolean))];
   if (!cats.includes(cur)) cur = '전체';
   tabs.innerHTML = cats.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}</button>`).join('');
   grid.classList.toggle('all', cur==='전체');
-  const list = works.map((w,i) => [w,i]).filter(([w]) => cur==='전체'||w.c===cur);
+  /* '전체' 탭은 방문할 때마다 무작위 순서로 보여 줍니다. 한 번 섞은 순서는 '더 보기'를 눌러도 유지됩니다. */
+  if (!shuf || shuf.src !== works){ const o = works.map((_,i)=>i); for (let k=o.length-1;k>0;k--){ const r=Math.floor(Math.random()*(k+1)); [o[k],o[r]]=[o[r],o[k]]; } shuf = {src:works, o}; }
+  const list = cur==='전체' ? shuf.o.map(i => [works[i],i]) : works.map((w,i) => [w,i]).filter(([w]) => w.c===cur);
   grid.innerHTML = list.slice(0, pfShown).map(([w,i]) =>
     `<button class="item" type="button" data-i="${i}"><img src="${esc(thumb(w))}" alt="${esc(w.alt)}" loading="lazy" onload="if(this.naturalWidth<200&&this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"><span class="kind">${esc(w.k)}</span><div class="cap"><span>${esc(w.c)} · ${esc(w.y)}</span><h3>${esc(w.t)}</h3></div></button>`).join('');
   const rest = list.length - pfShown;
