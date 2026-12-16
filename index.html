@@ -644,9 +644,17 @@ function openVideo(w){
       p.mute(); p.playVideo();                                                                 // 2) 소리 없이 시작
       if (!(await waitPlay(12000))) { if (alive() && state !== 3) plain(true); return; }       //    안 되면 소리 없는 자동 재생 주소로
       p.unMute(); p.setVolume(100);                                                            // 3) 소리 자동으로 켜 보기
-      await sleep(1500);
-      if (!alive()) return;
-      if (p.getPlayerState() !== 1 || p.isMuted()) { p.mute(); p.playVideo(); btn.hidden = false; }   // 막히면 소리 없이 계속 + 버튼
+      // 소리를 켠 직후 무거운 영상(4K 등)은 잠깐 다시 로딩(3)할 수 있어요. 로딩은 '막힘'이 아니므로 끝날 때까지 기다립니다.
+      // 일시정지(2)되거나 다시 음소거되면 그때만 브라우저가 소리를 막은 것으로 봅니다.
+      let blocked = false;
+      for (let t = 0; t < 15000; t += 250) {
+        await sleep(250);
+        if (!alive()) return;
+        const s = p.getPlayerState();
+        if (s === 2 || s === 5 || s === -1 || p.isMuted()) { if (t >= 750) { blocked = true; break; } continue; }
+        if (s === 1 && t >= 1500) break;                                                      // 소리와 함께 1.5초 이상 잘 재생
+      }
+      if (blocked) { p.mute(); p.playVideo(); btn.hidden = false; }                          // 막히면 소리 없이 계속 + 버튼
     }
   }).catch(() => plain(false));
 }
