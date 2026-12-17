@@ -3,11 +3,14 @@
 // 2) 관리자 화면(/admin) 로그인: GitHub 로그인을 대신 처리합니다 (/auth → GitHub → /callback).
 //    필요한 열쇠 GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET 은 Cloudflare 설정(변수 및 암호)에 넣어 둡니다.
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
+// 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
+//    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
+//    같은 손님은 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다. IP 주소는 보내지 않습니다.
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (u.hostname !== MAIN && (u.hostname.endsWith('.workers.dev') || u.hostname === 'www.' + MAIN)) {
       u.hostname = MAIN; u.protocol = 'https:'; u.port = '';
@@ -15,9 +18,63 @@ export default {
     }
     if (u.pathname === '/auth') return auth(u, env);
     if (u.pathname === '/callback') return callback(req, u, env);
-    return env.ASSETS.fetch(req);
+    const res = await env.ASSETS.fetch(req);
+    if (env.NTFY_TOPIC && isVisit(req, u, res)) {
+      ctx.waitUntil(notify(req, env).catch(() => {}));
+      const r = new Response(res.body, res);
+      r.headers.append('Set-Cookie', 'bv=1; Path=/; Max-Age=1800; Secure; SameSite=Lax');
+      return r;
+    }
+    return res;
   }
 };
+
+/* 방문 알림 ─────────────────────────────────────────────── */
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|daum|bingpreview|headless|lighthouse|monitor|curl|wget|python|go-http|axios|node-fetch|java\//i;
+function isVisit(req, u, res) {
+  if (req.method !== 'GET' || (res.status !== 200 && res.status !== 304)) return false;
+  if (u.pathname !== '/' && u.pathname !== '/index.html') return false;
+  if (!(req.headers.get('Accept') || '').includes('text/html')) return false;
+  if (req.headers.get('Sec-Purpose') || req.headers.get('Purpose')) return false;   // 미리 불러오기는 제외
+  const ua = req.headers.get('User-Agent') || '';
+  if (!ua || BOT.test(ua)) return false;
+  if (/(?:^|;\s*)bv=1/.test(req.headers.get('Cookie') || '')) return false;          // 30분 안에 다시 온 같은 손님
+  return true;
+}
+function device(ua) {
+  const os = /iPhone/.test(ua) ? '아이폰' : /iPad/.test(ua) ? '아이패드' : /Android/.test(ua) ? (/Mobile/.test(ua) ? '안드로이드폰' : '안드로이드 태블릿') : /Mac OS X/.test(ua) ? '맥 컴퓨터' : /Windows/.test(ua) ? '윈도우 컴퓨터' : '기타 기기';
+  const app = /KAKAOTALK/i.test(ua) ? ' · 카카오톡 안에서' : /NAVER\(inapp/i.test(ua) ? ' · 네이버 앱 안에서' : /Instagram/i.test(ua) ? ' · 인스타그램 안에서' : /FBAN|FBAV/i.test(ua) ? ' · 페이스북 안에서' : '';
+  return os + app;
+}
+function source(ref) {
+  if (!ref) return '주소 직접 입력 · 즐겨찾기 · 앱 링크';
+  let h = ''; try { h = new URL(ref).hostname; } catch { return '알 수 없음'; }
+  if (h.endsWith('baduri.kr')) return '';
+  if (/naver\./.test(h)) return '네이버';
+  if (/google\./.test(h)) return '구글';
+  if (/daum\.|kakao/.test(h)) return '다음·카카오';
+  if (/youtube\.|youtu\.be/.test(h)) return '유튜브';
+  if (/instagram\./.test(h)) return '인스타그램';
+  if (/facebook\.|fb\./.test(h)) return '페이스북';
+  if (/bing\./.test(h)) return '빙';
+  return h;
+}
+const REGION = { 'Seoul': '서울', 'Busan': '부산', 'Daegu': '대구', 'Incheon': '인천', 'Gwangju': '광주', 'Daejeon': '대전', 'Ulsan': '울산', 'Sejong-si': '세종', 'Gyeonggi-do': '경기', 'Gangwon-do': '강원', 'Chungcheongbuk-do': '충북', 'Chungcheongnam-do': '충남', 'Jeollabuk-do': '전북', 'Jeonbuk-do': '전북', 'Jeollanam-do': '전남', 'Gyeongsangbuk-do': '경북', 'Gyeongsangnam-do': '경남', 'Jeju-do': '제주' };
+const CITY = {"Iksan": "익산", "Jeonju": "전주", "Gunsan": "군산", "Gimje": "김제", "Wanju": "완주", "Jeongeup": "정읍", "Namwon": "남원", "Buan": "부안", "Gochang": "고창", "Imsil": "임실", "Sunchang": "순창", "Muju": "무주", "Jinan": "진안", "Jangsu": "장수", "Seoul": "서울", "Busan": "부산", "Daegu": "대구", "Incheon": "인천", "Gwangju": "광주", "Daejeon": "대전", "Ulsan": "울산", "Sejong": "세종", "Suwon": "수원", "Seongnam": "성남", "Goyang": "고양", "Yongin": "용인", "Bucheon": "부천", "Ansan": "안산", "Anyang": "안양", "Hwaseong": "화성", "Namyangju": "남양주", "Pyeongtaek": "평택", "Uijeongbu": "의정부", "Siheung": "시흥", "Paju": "파주", "Gimpo": "김포", "Gwangmyeong": "광명", "Hanam": "하남", "Osan": "오산", "Icheon": "이천", "Gunpo": "군포", "Cheongju": "청주", "Chungju": "충주", "Cheonan": "천안", "Asan": "아산", "Gongju": "공주", "Nonsan": "논산", "Boryeong": "보령", "Seosan": "서산", "Dangjin": "당진", "Mokpo": "목포", "Yeosu": "여수", "Suncheon": "순천", "Naju": "나주", "Gwangyang": "광양", "Changwon": "창원", "Gimhae": "김해", "Jinju": "진주", "Yangsan": "양산", "Geoje": "거제", "Tongyeong": "통영", "Pohang": "포항", "Gumi": "구미", "Gyeongju": "경주", "Andong": "안동", "Gyeongsan": "경산", "Chuncheon": "춘천", "Wonju": "원주", "Gangneung": "강릉", "Sokcho": "속초", "Jeju City": "제주", "Jeju": "제주", "Seogwipo": "서귀포"};
+async function notify(req, env) {
+  const ua = req.headers.get('User-Agent') || '';
+  const cf = req.cf || {};
+  const where = cf.country && cf.country !== 'KR' ? `해외(${cf.country})` : [REGION[cf.region] || cf.region, CITY[cf.city] || cf.city].filter(Boolean).join(' ') || '알 수 없음';
+  const from = source(req.headers.get('Referer'));
+  const time = new Date().toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
+  const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `지역: ${where}`];
+  if (from) lines.push(`들어온 곳: ${from}`);
+  await fetch('https://ntfy.sh/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], click: ORIGIN })
+  });
+}
 
 function auth(u, env) {
   if (!env.GITHUB_CLIENT_ID) return page('error', '로그인 설정(GITHUB_CLIENT_ID)이 아직 없습니다.');
