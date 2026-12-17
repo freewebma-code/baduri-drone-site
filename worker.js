@@ -6,7 +6,7 @@
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
 //    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
-//    같은 손님은 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다. IP 주소는 보내지 않습니다.
+//    같은 손님은 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다. 알림에는 손님의 IP 주소가 들어갑니다.
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
 
@@ -72,7 +72,7 @@ async function notify(req, env) {
   const where = cf.country && cf.country !== 'KR' ? `해외(${cf.country})` : [...new Set([REGION[cf.region] || cf.region, CITY[cf.city] || cf.city].filter(Boolean))].join(' ') || '알 수 없음';
   const from = source(req.headers.get('Referer'));
   const time = new Date().toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
-  const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `지역: ${where}`];
+  const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `IP: ${req.headers.get('CF-Connecting-IP') || '알 수 없음'}`];
   if (from) lines.push(`들어온 곳: ${from}`);
   return fetch('https://ntfy.sh/', {
     method: 'POST',
