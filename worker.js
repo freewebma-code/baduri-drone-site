@@ -18,6 +18,10 @@ export default {
     }
     if (u.pathname === '/auth') return auth(u, env);
     if (u.pathname === '/callback') return callback(req, u, env);
+    if (u.pathname === '/__notify-test' && env.NTFY_TOPIC && u.searchParams.get('t') === env.NTFY_TOPIC) {
+      const r = await notify(req, env);
+      return new Response(r.status + ' ' + (await r.text()).slice(0, 300), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
     const res = await env.ASSETS.fetch(req);
     if (env.NTFY_TOPIC && isVisit(req, u, res)) {
       ctx.waitUntil(notify(req, env).catch(() => {}));
@@ -69,7 +73,7 @@ async function notify(req, env) {
   const time = new Date().toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
   const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `지역: ${where}`];
   if (from) lines.push(`들어온 곳: ${from}`);
-  await fetch('https://ntfy.sh/', {
+  return fetch('https://ntfy.sh/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], click: ORIGIN })
