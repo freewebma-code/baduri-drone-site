@@ -69,7 +69,7 @@ const CITY = {"Iksan": "익산", "Jeonju": "전주", "Gunsan": "군산", "Gimje"
 async function notify(req, env) {
   const ua = req.headers.get('User-Agent') || '';
   const cf = req.cf || {};
-  const where = cf.country && cf.country !== 'KR' ? `해외(${cf.country})` : [REGION[cf.region] || cf.region, CITY[cf.city] || cf.city].filter(Boolean).join(' ') || '알 수 없음';
+  const where = cf.country && cf.country !== 'KR' ? `해외(${cf.country})` : [...new Set([REGION[cf.region] || cf.region, CITY[cf.city] || cf.city].filter(Boolean))].join(' ') || '알 수 없음';
   const from = source(req.headers.get('Referer'));
   const time = new Date().toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
   const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `지역: ${where}`];
