@@ -5,6 +5,7 @@
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
+//    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
 //    같은 손님은 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다. IP 주소는 보내지 않습니다.
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
@@ -75,7 +76,7 @@ async function notify(req, env) {
   if (from) lines.push(`들어온 곳: ${from}`);
   return fetch('https://ntfy.sh/', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: Object.assign({ 'Content-Type': 'application/json' }, env.NTFY_TOKEN ? { 'Authorization': 'Bearer ' + env.NTFY_TOKEN } : {}),
     body: JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], click: ORIGIN })
   });
 }
