@@ -77,7 +77,7 @@ async function notify(req, env) {
   return fetch('https://ntfy.sh/', {
     method: 'POST',
     headers: Object.assign({ 'Content-Type': 'application/json' }, env.NTFY_TOKEN ? { 'Authorization': 'Bearer ' + env.NTFY_TOKEN } : {}),
-    body: JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], click: ORIGIN })
+    body: JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], priority: 4, click: ORIGIN })
   });
 }
 
