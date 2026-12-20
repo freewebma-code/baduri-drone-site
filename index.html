@@ -314,11 +314,11 @@ footer b{color:#fff}
 
 <section class="hero" id="top">
   <div class="stage" id="stage" role="img" aria-label="드론 카메라 시점으로 서울 도심 상공을 지나 야경 명소와 경복궁, 대규모 콘서트 현장을 차례로 촬영하는 모션 그래픽">
-    <img class="sc" id="sA" src="images/m2-city.jpg" alt="" fetchpriority="high" style="opacity:1">
-    <img class="sc" id="sB" src="images/night.jpg" alt="">
-    <img class="sc" id="sC" src="images/palace.jpg" alt="">
-    <img class="sc" id="sD" src="images/concert.jpg" alt="">
-    <img class="sc" id="sE" src="images/clouds.jpg" alt="">
+    <img class="sc" id="sA" src="images/m2-city.jpg" alt="드론으로 촬영한 강과 도심 아파트 단지 항공 사진" fetchpriority="high" style="opacity:1">
+    <img class="sc" id="sB" src="images/night.jpg" alt="드론으로 촬영한 강 위 다리와 도시 야경 항공 사진">
+    <img class="sc" id="sC" src="images/palace.jpg" alt="드론으로 촬영한 고궁과 단풍, 도심 빌딩 항공 사진">
+    <img class="sc" id="sD" src="images/concert.jpg" alt="야외 공연 무대와 관객을 드론으로 촬영한 행사 사진">
+    <img class="sc" id="sE" src="images/clouds.jpg" alt="구름 위 산 능선을 드론으로 촬영한 풍경 사진">
   </div>
   <div class="hud" aria-hidden="true">
     <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>
@@ -386,7 +386,7 @@ footer b{color:#fff}
 
 <dialog id="dlg" aria-labelledby="dlgT">
   <div style="position:relative">
-    <img id="dlgImg" alt="">
+    <img id="dlgImg" alt="포트폴리오 작품 크게 보기">
     <div class="vid" id="dlgVid" hidden></div>
     <button class="x" id="dlgX" type="button" aria-label="닫기">×</button>
   </div>
@@ -428,7 +428,7 @@ footer b{color:#fff}
 </section>
 
 <section class="band inq" id="contact">
-  <img src="images/mountain.jpg" alt="" loading="lazy">
+  <img src="images/mountain.jpg" alt="노을 아래 겹겹이 이어진 산 능선 드론 항공 사진" loading="lazy">
   <div class="wrap">
     <div>
       <h2>촬영 의뢰 문의</h2>
@@ -565,7 +565,7 @@ const services = [
   {t:'시설 점검', d:'지붕·태양광·교량 등 시설물을 가까이 날며 꼼꼼하게 점검.', img:'solar'},
 ];
 $('svc').innerHTML = services.map(s =>
-  `<a href="#portfolio" data-c="${esc(s.t)}"><img src="images/${s.img}.jpg" alt="" loading="lazy"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><span class="go">작업 보기 →</span></a>`).join('');
+  `<a href="#portfolio" data-c="${esc(s.t)}"><img src="images/${s.img}.jpg" alt="${esc(s.t)} 드론 촬영 예시 사진" loading="lazy"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><span class="go">작업 보기 →</span></a>`).join('');
 
 const steps = [
   ['문의 · 상담','장소, 날짜, 용도 확인'],
