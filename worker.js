@@ -74,11 +74,12 @@ async function notify(req, env) {
   const time = new Date().toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
   const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `IP: ${req.headers.get('CF-Connecting-IP') || '알 수 없음'}`];
   if (from) lines.push(`들어온 곳: ${from}`);
-  return fetch('https://ntfy.sh/', {
-    method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, env.NTFY_TOKEN ? { 'Authorization': 'Bearer ' + env.NTFY_TOKEN } : {}),
-    body: JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], priority: 4, click: ORIGIN })
-  });
+  const body = JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], priority: 4, click: ORIGIN });
+  const send = auth => fetch('https://ntfy.sh/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth ? { 'Authorization': 'Bearer ' + env.NTFY_TOKEN } : {}), body });
+  if (!env.NTFY_TOKEN) return send(false);
+  const r = await send(true);
+  // 토큰이 만료·삭제되었으면(401/403) 토큰 없이 한 번 더 보내 봅니다.
+  return (r.status === 401 || r.status === 403) ? send(false) : r;
 }
 
 function auth(u, env) {
