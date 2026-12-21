@@ -21,7 +21,7 @@ export default {
     if (u.pathname === '/callback') return callback(req, u, env);
     if (u.pathname === '/__notify-test' && env.NTFY_TOPIC && u.searchParams.get('t') === env.NTFY_TOPIC) {
       const r = await notify(req, env);
-      return new Response(r.status + ' ' + (await r.text()).slice(0, 300), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response((r.headers.get('X-Token-Status') ? 'token=' + r.headers.get('X-Token-Status') + ' then ' : 'token-ok ') + r.status + ' ' + (await r.text()).slice(0, 300), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
     const res = await env.ASSETS.fetch(req);
     if (env.NTFY_TOPIC && isVisit(req, u, res)) {
@@ -79,7 +79,9 @@ async function notify(req, env) {
   if (!env.NTFY_TOKEN) return send(false);
   const r = await send(true);
   // 토큰이 만료·삭제되었으면(401/403) 토큰 없이 한 번 더 보내 봅니다.
-  return (r.status === 401 || r.status === 403) ? send(false) : r;
+  if (r.status !== 401 && r.status !== 403) return r;
+  const r2 = await send(false);
+  return new Response(await r2.text(), { status: r2.status, headers: { 'X-Token-Status': String(r.status) } });
 }
 
 function auth(u, env) {
