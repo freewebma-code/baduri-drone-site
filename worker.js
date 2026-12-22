@@ -3,16 +3,26 @@
 // 2) 관리자 화면(/admin) 로그인: GitHub 로그인을 대신 처리합니다 (/auth → GitHub → /callback).
 //    필요한 열쇠 GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET 은 Cloudflare 설정(변수 및 암호)에 넣어 둡니다.
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
+// 5) lotto.baduri.kr (럭키로또 앱 홍보 페이지)는 lotto 폴더를 보여 줍니다. baduri.kr/lotto/ 로 오면 lotto.baduri.kr 로 보냅니다.
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
 //    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
 //    같은 손님은 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다. 알림에는 손님의 IP 주소가 들어갑니다.
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
+const LOTTO = 'lotto.' + MAIN;
 
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
+    // 럭키로또 앱 홍보 페이지: lotto.baduri.kr 은 lotto 폴더의 파일을 보여 줍니다 (방문 알림 없음).
+    if (u.hostname === LOTTO) {
+      const a = new URL(u); a.pathname = '/lotto' + (u.pathname === '/' ? '/' : u.pathname);
+      return env.ASSETS.fetch(new Request(a.toString(), req));
+    }
+    if (u.pathname === '/lotto' || u.pathname.startsWith('/lotto/')) {
+      return Response.redirect('https://' + LOTTO + (u.pathname.slice(6) || '/') + u.search, 301);
+    }
     if (u.hostname !== MAIN && (u.hostname.endsWith('.workers.dev') || u.hostname === 'www.' + MAIN)) {
       u.hostname = MAIN; u.protocol = 'https:'; u.port = '';
       return Response.redirect(u.toString(), 301);

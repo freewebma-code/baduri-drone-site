@@ -14,6 +14,7 @@
   },
   "routes": [
     { "pattern": "baduri.kr", "custom_domain": true },
-    { "pattern": "www.baduri.kr", "custom_domain": true }
+    { "pattern": "www.baduri.kr", "custom_domain": true },
+    { "pattern": "lotto.baduri.kr", "custom_domain": true }
   ]
 }
