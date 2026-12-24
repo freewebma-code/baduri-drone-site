@@ -15,6 +15,11 @@ const LOTTO = 'lotto.' + MAIN;
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
+    // 옛 방식 주소(http://)로 들어오면 안전한 주소(https://)로 보냅니다.
+    if (u.protocol === 'http:' && (u.hostname === MAIN || u.hostname === LOTTO)) {
+      u.protocol = 'https:'; u.port = '';
+      return Response.redirect(u.toString(), 301);
+    }
     // 럭키로또 앱 홍보 페이지: lotto.baduri.kr 은 lotto 폴더의 파일을 보여 줍니다 (방문 알림 없음).
     if (u.hostname === LOTTO) {
       const a = new URL(u); a.pathname = '/lotto' + (u.pathname === '/' ? '/' : u.pathname);
