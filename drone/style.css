@@ -81,4 +81,4 @@ footer{background:var(--ink);color:#c3ccd3;padding:48px 0 64px;font-size:16px}fo
 @media(max-width:820px){.sec-h h2{font-size:27px}.inst h3{font-size:20px}.say{text-align:center}.say p,.say p.free{margin-left:auto;margin-right:auto}.say .btns{justify-content:center}.how{margin-left:auto;margin-right:auto}}
 .ios .b-and,.android .b-ios,.ios .both,.android .both,.ios .how,.ios .inst{display:none!important}
 /* 웹버전 버튼: 받기 버튼 바로 아래 */
-.webrow{margin-top:12px}.b-web{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.b-web:hover{background:rgba(255,255,255,.24)}
+.btns{display:grid;grid-template-columns:auto auto;width:fit-content}.ios .btns,.android .btns{grid-template-columns:auto}.cta .btns{margin-left:auto;margin-right:auto}.b-web{--cut:var(--ink);grid-column:1/-1;background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}.b-web .go{width:18px;height:18px;margin-left:auto;opacity:.6}.cta .b-web{--cut:var(--blue);background:var(--blue)}@media(max-width:820px){.say .btns{margin-left:auto;margin-right:auto}}@media(max-width:380px){.btns{grid-template-columns:auto}}
