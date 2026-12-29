@@ -9,12 +9,15 @@
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
 //    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
-//    같은 손님은 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다. 알림에는 손님의 IP 주소가 들어갑니다.
+//    baduri.kr, saju, lotto, drone 네 사이트 모두 알리고, 알림 제목에 들어온 사이트의 이름과 주소가 뜹니다.
+//    같은 손님은 사이트마다 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다.
+//    손님의 IP 주소는 baduri.kr 알림에만 들어갑니다. 나머지는 개인정보 안내에 맞춰 넣지 않습니다.
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
 const LOTTO = 'lotto.' + MAIN;
 const DRONE = 'drone.' + MAIN;
 const SAJU = 'saju.' + MAIN;
+const SITES = { [MAIN]: '바두리 홈페이지', [SAJU]: '바두리 도사 사주', [LOTTO]: '럭키로또', [DRONE]: '드론 비행구역' };
 
 export default {
   async fetch(req, env, ctx) {
@@ -24,31 +27,31 @@ export default {
       u.protocol = 'https:'; u.port = '';
       return Response.redirect(u.toString(), 301);
     }
-    // 럭키로또 앱 홍보 페이지: lotto.baduri.kr 은 lotto 폴더의 파일을 보여 줍니다 (방문 알림 없음).
+    // 럭키로또 앱 홍보 페이지: lotto.baduri.kr 은 lotto 폴더의 파일을 보여 줍니다.
     if (u.hostname === LOTTO) {
       const a = new URL(u); a.pathname = '/lotto' + (u.pathname === '/' ? '/' : u.pathname);
-      return env.ASSETS.fetch(new Request(a.toString(), req));
+      return visit(req, u, await env.ASSETS.fetch(new Request(a.toString(), req)), env, ctx);
     }
     if (u.pathname === '/lotto' || u.pathname.startsWith('/lotto/')) {
       return Response.redirect('https://' + LOTTO + (u.pathname.slice(6) || '/') + u.search, 301);
     }
-    // 드론 비행구역 앱 홍보 페이지: drone.baduri.kr 은 drone 폴더의 파일을 보여 줍니다 (방문 알림 없음).
+    // 드론 비행구역 앱 홍보 페이지: drone.baduri.kr 은 drone 폴더의 파일을 보여 줍니다.
     if (u.hostname === DRONE) {
       if (u.pathname === '/api/notam') return notam(req, ctx);
       const a = new URL(u); a.pathname = '/drone' + u.pathname;
       const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
-      if (!to) return r;
+      if (!to) return visit(req, u, r, env, ctx);
       const l = new URL(to, a); if (l.pathname.startsWith('/drone/')) l.pathname = l.pathname.slice(6); // 폴더 이름이 주소에 드러나지 않게
       return new Response(null, { status: r.status, headers: { Location: l.pathname + l.search } });
     }
     if (u.pathname === '/drone' || u.pathname.startsWith('/drone/')) {
       return Response.redirect('https://' + DRONE + (u.pathname.slice(6) || '/') + u.search, 301);
     }
-    // 바두리 도사 사주와 궁합: saju.baduri.kr 은 saju 폴더의 파일을 보여 줍니다 (방문 알림 없음).
+    // 바두리 도사 사주와 궁합: saju.baduri.kr 은 saju 폴더의 파일을 보여 줍니다.
     if (u.hostname === SAJU) {
       const a = new URL(u); a.pathname = '/saju' + u.pathname;
       const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
-      if (!to) return r;
+      if (!to) return visit(req, u, r, env, ctx);
       const l = new URL(to, a); if (l.pathname.startsWith('/saju/')) l.pathname = l.pathname.slice(5); // 폴더 이름이 주소에 드러나지 않게
       return new Response(null, { status: r.status, headers: { Location: l.pathname + l.search } });
     }
@@ -65,14 +68,7 @@ export default {
       const r = await notify(req, env);
       return new Response((r.headers.get('X-Token-Status') ? 'token=' + r.headers.get('X-Token-Status') + ' then ' : 'token-ok ') + r.status + ' ' + (await r.text()).slice(0, 300), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
-    const res = await env.ASSETS.fetch(req);
-    if (env.NTFY_TOPIC && isVisit(req, u, res)) {
-      ctx.waitUntil(notify(req, env).catch(() => {}));
-      const r = new Response(res.body, res);
-      r.headers.append('Set-Cookie', 'bv=1; Path=/; Max-Age=1800; Secure; SameSite=Lax');
-      return r;
-    }
-    return res;
+    return visit(req, u, await env.ASSETS.fetch(req), env, ctx);
   }
 };
 
@@ -110,9 +106,17 @@ async function notam(req, ctx) {
 
 /* 방문 알림 ─────────────────────────────────────────────── */
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|daum|bingpreview|headless|lighthouse|monitor|curl|wget|python|go-http|axios|node-fetch|java\//i;
+// 손님이 맞으면 알림을 보내고, 30분 동안 다시 알리지 않도록 표시(쿠키)를 남깁니다. 쿠키는 사이트마다 따로입니다.
+function visit(req, u, res, env, ctx) {
+  if (!env.NTFY_TOPIC || !isVisit(req, u, res)) return res;
+  ctx.waitUntil(notify(req, env).catch(() => {}));
+  const r = new Response(res.body, res);
+  r.headers.append('Set-Cookie', 'bv=1; Path=/; Max-Age=1800; Secure; SameSite=Lax');
+  return r;
+}
 function isVisit(req, u, res) {
   if (req.method !== 'GET' || (res.status !== 200 && res.status !== 304)) return false;
-  if (u.pathname !== '/' && u.pathname !== '/index.html') return false;
+  if (u.pathname !== '/' && u.pathname !== '/index.html' && !(u.hostname === DRONE && u.pathname === '/web')) return false;
   if (!(req.headers.get('Accept') || '').includes('text/html')) return false;
   if (req.headers.get('Sec-Purpose') || req.headers.get('Purpose')) return false;   // 미리 불러오기는 제외
   const ua = req.headers.get('User-Agent') || '';
@@ -146,9 +150,11 @@ async function notify(req, env) {
   const where = cf.country && cf.country !== 'KR' ? `해외(${cf.country})` : [...new Set([REGION[cf.region] || cf.region, CITY[cf.city] || cf.city].filter(Boolean))].join(' ') || '알 수 없음';
   const from = source(req.headers.get('Referer'));
   const time = new Date().toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
-  const lines = [`${time} 손님이 홈페이지에 들어왔어요`, `기기: ${device(ua)}`, `IP: ${req.headers.get('CF-Connecting-IP') || '알 수 없음'}`];
+  const u = new URL(req.url), host = SITES[u.hostname] ? u.hostname : MAIN, addr = host + (host === DRONE && u.pathname === '/web' ? '/web' : '');
+  const lines = [`${time} 손님이 ${addr} 에 들어왔어요`, `기기: ${device(ua)}`];
+  if (host === MAIN) lines.push(`IP: ${req.headers.get('CF-Connecting-IP') || '알 수 없음'}`);
   if (from) lines.push(`들어온 곳: ${from}`);
-  const body = JSON.stringify({ topic: env.NTFY_TOPIC, title: '바두리 홈페이지 방문', message: lines.join('\n'), tags: ['eyes'], priority: 4, click: ORIGIN });
+  const body = JSON.stringify({ topic: env.NTFY_TOPIC, title: `${SITES[host]} 방문 (${addr})`, message: lines.join('\n'), tags: ['eyes'], priority: 4, click: 'https://' + addr });
   const send = auth => fetch('https://ntfy.sh/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth ? { 'Authorization': 'Bearer ' + env.NTFY_TOKEN } : {}), body });
   if (!env.NTFY_TOKEN) return send(false);
   const r = await send(true);
