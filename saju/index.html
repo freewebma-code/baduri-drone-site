@@ -29,6 +29,18 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 [hidden]{display:none!important}
 
 /* 대문: 일월오봉도 */
+/* 대문: 소리는 방문자가 한 번 눌러야 나므로, 문을 여는 동작으로 시작한다 */
+.shut{overflow:hidden}.shut #home *,.shut #home *::before,.shut #home *::after{animation-play-state:paused!important}
+#door{position:fixed;inset:0;z-index:9;overflow:hidden;display:none}.shut #door,#door.go2{display:block}
+.leaf{position:absolute;top:0;bottom:0;width:50%;background:radial-gradient(circle at 50% 50%,#ffe48a 0 5px,#f4c430 5px 11px,transparent 12px) 50% 0/62px 62px,var(--red);border:solid var(--ink);border-width:14px;transition:transform 1.5s cubic-bezier(.7,0,.2,1)}
+.leaf.l{left:0;border-right-width:3px}.leaf.r{right:0;border-left-width:3px}
+#bust5{width:min(58vw,30svh,250px);aspect-ratio:1;margin:auto;background:#f4c430;border:6px solid var(--ink);border-radius:50%;box-shadow:0 0 0 6px #f4c430}
+#door.go2 .l{transform:translateX(-101%)}#door.go2 .r{transform:translateX(101%)}
+#door .in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;padding-block:max(9svh,40px) max(7svh,34px);transition:opacity .3s}
+#door.go2 .in{opacity:0}
+.board{background:var(--ink);color:#ffe48a;border:4px solid #f4c430;font:800 clamp(34px,10vw,54px)/1.2 var(--head);padding:14px 26px 18px}
+#door .go{background:var(--ink);color:#ffe48a;width:min(calc(100% - 40px),340px);box-shadow:0 0 0 4px #f4c430}
+#door small{background:var(--red);color:#fff6da;margin-top:14px;padding:4px 10px;font-size:15px}
 #home{height:100svh;min-height:600px;display:flex;flex-direction:column;overflow:clip;position:relative;text-align:center}
 #sign{position:relative;z-index:2;padding:max(22px,3.4vh) 16px 0}
 #roll{display:inline-flex;align-items:center;position:relative;height:50px}
@@ -135,10 +147,10 @@ dialog :focus-visible{outline-color:var(--paper)}
 #line svg{width:86px;flex:none}
 #line p{text-wrap:balance;background:var(--ink);color:#ffe48a;font:700 18px/1.4 var(--head);padding:12px 16px;margin-bottom:14px;position:relative}
 #line p::before{content:"";position:absolute;left:-9px;bottom:14px;border:solid transparent;border-width:7px 10px 7px 0;border-right-color:var(--ink)}
-#line.go{visibility:visible;animation:lineIn .45s var(--out)}@keyframes lineIn{from{opacity:0;transform:translateY(40px)}}
-#line.go .head{animation:nod .7s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(5px)}}
+#line.speaking{visibility:visible;animation:lineIn .45s var(--out)}@keyframes lineIn{from{opacity:0;transform:translateY(40px)}}
+#line.speaking .head{animation:nod .7s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(5px)}}
 body[data-v=stage] #line{bottom:auto;top:96px}
-body[data-v=home] #line{bottom:150px}
+body[data-v=home] #line{bottom:196px;justify-content:center}body[data-v=home] #line svg{display:none}body[data-v=home] #line p{text-align:center}body[data-v=home] #line p::before{left:50%;top:-10px;bottom:auto;margin-left:-9px;border-width:0 9px 11px;border-color:transparent transparent var(--ink)}
 #snd{position:fixed;top:12px;right:12px;width:46px;height:46px;background:var(--pale);display:grid;place-items:center;z-index:7}
 #snd svg{width:26px}
 body[data-v=home] #snd{right:auto;left:4px}body[data-v=app] #snd{top:auto;right:10px;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#ffe48a}
@@ -253,7 +265,8 @@ nav button[aria-selected=true]{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="shut">
+<div id="door"><i class="leaf l"></i><i class="leaf r"></i><div class="in"><p class="board">바두리 도사</p><svg id="bust5" class="dosa" viewBox="-108 -438 216 216" role="img" aria-label="바두리 도사"></svg><button class="go" id="open">문 열고 들어가기</button><small>도사의 목소리와 소리가 나와요</small></div></div>
 <main id="home">
   <div id="sign"><div id="roll"><i></i><span role="img" aria-label="바두리 도사가 봐주는"></span><i></i><div id="seal" aria-hidden="true">바<br>두<br>리</div></div><h1>사주와 궁합</h1></div>
   <svg id="scene" class="dosa" viewBox="-230 -530 460 600" preserveAspectRatio="xMidYMax meet" role="img" aria-label="해와 달, 다섯 봉우리 앞에 호랑이와 함께 앉은 바두리 도사"></svg>
@@ -433,11 +446,11 @@ const hush = () => { for (const n of on) try { n.stop(); } catch {} on.clear(); 
 // 화면 움직임에 맞춘 소리. 브라우저가 소리를 막아 늦어지면 어긋난 소리를 내지 않고 그냥 넘어간다
 const cue = fn => { if (calm.matches) return; const t = performance.now(); wake().then(() => { if (ac?.state === 'running' && performance.now() - t < 900) fn(); }); };
 // 도사의 말: 말풍선은 늘 보이고, 소리가 켜져 있으면 목소리도 나온다
-const LINES = { v1: '허허허! 어디 한번, 사주를 풀어 볼까?', v2: '허허, 두 사람의 인연을 살펴볼까?', v3: '옳거니! 다 모였구나.', v4: '오늘 하루는 어떨꼬?', v5: '십 년마다 바뀌는 큰 바람을 보자꾸나.', v6: '붉은 실로 이어 보마.', v7: '잘 간직하거라. 허허허.' };
+const LINES = { v0: '허허허! 어서 오시게나. 바두리 도사일세.', v1: '허허허! 어디 한번, 사주를 풀어 볼까?', v2: '허허, 두 사람의 인연을 살펴볼까?', v3: '옳거니! 다 모였구나.', v4: '오늘 하루는 어떨꼬?', v5: '십 년마다 바뀌는 큰 바람을 보자꾸나.', v6: '붉은 실로 이어 보마.', v7: '잘 간직하거라. 허허허.' };
 let voice = null, lineOff = 0; const said = new Set();
 function speak(k, after = 0, bubble = true) {
   try { voice?.stop(); } catch {} voice = null; clearTimeout(lineOff);
-  if (bubble) { const e = $('line'); e.classList.remove('go'); e.lastElementChild.textContent = LINES[k]; void e.offsetWidth; e.classList.add('go'); lineOff = setTimeout(() => e.classList.remove('go'), 3000 + LINES[k].length * 90); }
+  if (bubble) { const e = $('line'); e.classList.remove('speaking'); e.lastElementChild.textContent = LINES[k]; void e.offsetWidth; e.classList.add('speaking'); lineOff = setTimeout(() => e.classList.remove('speaking'), 3000 + LINES[k].length * 90); }
   cue(() => { voice = play(k, 1, after); });
 }
 const once = (k, after) => { if (!said.has(k)) { said.add(k); speak(k, after); } };
@@ -500,7 +513,7 @@ const tiger = `<g class="tiger"><g transform="translate(150 -188) rotate(12)"><g
 const hand = x => `<g class="hand"><path d="M${x - 34}-176c2-34 66-34 68 0Z" fill="${HAIR}" stroke="${SHADE}" stroke-width="2"/><path d="M${x - 20}-172v14M${x - 7}-172v19M${x + 7}-172v19M${x + 20}-172v14" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/></g>`;
 $('back').innerHTML = cloud(-150, -236, 1, '') + cloud(140, -290, .9, 'b') + staff + face + tiger;
 $('front').innerHTML = beard + hand(-88) + hand(88);
-$('bust').innerHTML = $('bust2').innerHTML = $('bust3').innerHTML = $('bust4').innerHTML = face + beard;
+$('bust').innerHTML = $('bust2').innerHTML = $('bust3').innerHTML = $('bust4').innerHTML = $('bust5').innerHTML = face + beard;
 
 /* 대문 그림. 도사와 같은 좌표를 쓰고, 넓은 화면을 위해 봉우리와 파도는 좌우로 길게 그린다 */
 {
@@ -559,7 +572,7 @@ function pose(n) { // 내 사주는 한 사람, 궁합은 두 사람을 한 화�
   $('askGo').textContent = duo ? '궁합 보기' : '사주 보기';
 }
 
-for (const k of ['pointerdown', 'input', 'submit']) $('f').addEventListener(k, () => $('line').classList.remove('go')); // 입력을 시작하면 말풍선을 치운다
+for (const k of ['pointerdown', 'input', 'submit']) $('f').addEventListener(k, () => $('line').classList.remove('speaking')); // 입력을 시작하면 말풍선을 치운다
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); const duo = goal === 4, check = p => { const v = read(p), no = miss(v), got = no ? { error: no } : S.calc(v); $(p + 'err').textContent = got.error || ''; return { v, got }; };
   const A = check(''), B = duo ? check('p-') : null, bad = A.got.error ? 'one' : B?.got.error ? 'two2' : '';
@@ -567,7 +580,7 @@ $('f').addEventListener('submit', async e => {
   q = A.v; r = A.got; next = B?.v || null;
   const me = ++job;
   if (calm.matches) return show();
-  try { voice?.stop(); } catch {} $('line').classList.remove('go');
+  try { voice?.stop(); } catch {} $('line').classList.remove('speaking');
   cue(() => { play('swish', .45, .1); play('drum', .8, .5); play('gong', .35, .55); });
   document.body.classList.add('ritual'); scrollTo(0, 0);
   $('slots').innerHTML = '<div class="slot"></div>'.repeat(duo ? 2 : 4); $('slots').classList.toggle('duo', duo);
@@ -587,7 +600,7 @@ $('f').addEventListener('submit', async e => {
 });
 $('skip').onclick = () => { job++; hush(); tween = null; show(); };
 const morph = fn => document.startViewTransition && !calm.matches ? document.startViewTransition(fn) : fn();
-const see = v => { view = v; document.body.dataset.v = v; $('line').classList.remove('go'); for (const i of ['home', 'stage', 'app']) $(i).hidden = i !== v; };
+const see = v => { view = v; document.body.dataset.v = v; $('line').classList.remove('speaking'); for (const i of ['home', 'stage', 'app']) $(i).hidden = i !== v; };
 function show() { said.clear(); morph(() => { document.body.classList.remove('ritual'); live = false; see('app'); result(); if (next && match(next)) { speak('v6'); cue(() => { play('swish', .4, .05); play('drum', .6, .55); tune([0, 2, 5, 7, 9, 12], .15, .28, .8); play('stamp', .85, 1.95); play('gong', .3, 2); }); } next = null; go(goal); }); }
 const ask = n => { morph(() => { pose(n); see('stage'); scrollTo(0, 0); run(); speak(n === 4 ? 'v2' : 'v1', .25); }); cue(() => { hush(); play('swish', .5); play('gong', .3, .1); }); };
 $('goSaju').onclick = () => ask(1); $('goMatch').onclick = () => ask(4); $('again').onclick = () => ask(1);
@@ -778,11 +791,15 @@ for (const i of [1, 2, 3, 4]) $('t' + i).onclick = () => go(i);
 /* 시작: 새 버전이 떠서 새로고침되면 보던 화면으로 돌아간다 */
 // 누르면 나는 작은 소리: 날짜 넘기기, 기둥 고르기, 목차, 대운 고르기
 $('app').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.closest('nav') || b.classList.contains('go')) return; cue(() => b.closest('.chips') ? play('wheel', .4) : b.closest('#pil,#luck') ? tune([[12, 9, 7, 5, 2, 0, -3, -5][[...b.parentNode.children].indexOf(b) % 8]], 0, .3) : play('paper', .4)); });
-$('scene').onclick = () => { speak('v1', .1); cue(() => { play('drum', .7); play('gong', .35, .05); }); };
+$('scene').onclick = () => { speak('v0', .1); cue(() => { play('drum', .7); play('gong', .35, .05); }); };
 function boot(d) {
   try { localStorage.removeItem('saju-form'); } catch {} // 예전 판이 저장해 둔 생년월일을 지운다
   if (d?.q) fill(d.q); if (d?.p) fill(d.p, 'p-'); if (d?.kind) $('k-' + d.kind).checked = true;
-  document.body.dataset.v = view; if (!d || d.view === 'home') intro();
+  document.body.dataset.v = view; if ((d && d.view !== 'home') || calm.matches || !sound) document.body.classList.remove('shut');
+  $('open').onclick = () => {
+    const e = $('door'); e.classList.add('go2'); document.body.classList.remove('shut'); setTimeout(() => e.remove(), 1600);
+    intro(); speak('v0', 1.3);
+  };
   if (d?.view === 'app') { q = d.done; r = S.calc(q); see('app'); result(); if (d.mate) match(d.mate); go(d.tab); } else if (d?.view === 'stage') { pose(d.goal); see('stage'); run(); }
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ q: read(), p: read('p-'), done: q, view, tab, goal, mate, kind: mres?.kind }));
