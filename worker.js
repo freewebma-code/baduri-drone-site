@@ -4,6 +4,7 @@
 //    필요한 열쇠 GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET 은 Cloudflare 설정(변수 및 암호)에 넣어 둡니다.
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
 // 5) lotto.baduri.kr (럭키로또 앱 홍보 페이지)는 lotto 폴더를 보여 줍니다. baduri.kr/lotto/ 로 오면 lotto.baduri.kr 로 보냅니다.
+// 6) drone.baduri.kr/web 은 드론 비행구역 웹버전입니다. /api/notam 은 웹버전이 쓰는 항공고시보를 국토교통부 AIM에서 대신 받아 줍니다 (2분 동안 저장).
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
 //    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
@@ -31,6 +32,7 @@ export default {
     }
     // 드론 비행구역 앱 홍보 페이지: drone.baduri.kr 은 drone 폴더의 파일을 보여 줍니다 (방문 알림 없음).
     if (u.hostname === DRONE) {
+      if (u.pathname === '/api/notam') return notam(req, ctx);
       const a = new URL(u); a.pathname = '/drone' + u.pathname;
       const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
       if (!to) return r;
@@ -60,6 +62,38 @@ export default {
     return res;
   }
 };
+
+/* 드론 비행구역 웹버전의 항공고시보 ──────────────────────── */
+// 브라우저는 AIM에 직접 물을 수 없어서 여기서 대신 받습니다. 누구에게나 같은 전국 자료라 위치는 받지도 남기지도 않습니다.
+// 한 쪽이라도 빠지면 오류로 답합니다. 웹버전은 그때 '비행 가능'이라고 하지 않습니다.
+const AIM = 'https://aim.koca.go.kr/xNotam/searchValidNotam.do';
+const NOTAM_KEYS = ['SEQ', 'NOTAM_NO', 'QCODE', 'ECODE', 'FULL_TEXT', 'EFFECTIVESTART', 'EFFECTIVEEND'];
+async function aimPage(now, p) {
+  const day = t => new Date(t).toISOString().slice(0, 10);
+  const q = new URLSearchParams({ sch_inorout: 'D', search_type: 'V', sch_from_date: day(now), sch_from_time: '0000', sch_to_date: day(now + 1728e5), sch_to_time: '2359', sch_series: '', sch_snow_series: '', sch_select: '', sch_elevation_min: '', sch_elevation_max: '', sch_airport: '', sch_full_text: '', sch_notam_no: '', ibpage: String(p) });
+  for (const a of ['RP', 'RR', 'RT']) q.append('sch_airspace', a);
+  const r = await fetch(AIM, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q.toString(), signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error('AIM ' + r.status);
+  const d = await r.json(); if (!Array.isArray(d.DATA)) throw new Error('AIM format');
+  return d;
+}
+async function notam(req, ctx) {
+  const answer = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' } });
+  if (req.method !== 'GET') return answer(405, { error: 'GET only' }, 'no-store');
+  const key = new Request('https://' + DRONE + '/api/notam'), hit = await caches.default.match(key);
+  if (hit) return hit;
+  try {
+    const now = Date.now(), first = await aimPage(now, 1), total = +first.Total;
+    if (!(total > 0) || !first.DATA.length) throw new Error('empty');
+    const n = Math.ceil(total / first.DATA.length); if (n > 20) throw new Error('too many');
+    const rest = await Promise.all(Array.from({ length: n - 1 }, (_, i) => aimPage(now, i + 2)));
+    const all = new Map([first, ...rest].flatMap(x => x.DATA).map(r => [r.SEQ, Object.fromEntries(NOTAM_KEYS.map(k => [k, r[k]]))]));
+    if (all.size < total) throw new Error('partial');
+    const res = answer(200, { Total: all.size, DATA: [...all.values()] }, 'public, max-age=120');
+    ctx.waitUntil(caches.default.put(key, res.clone()));
+    return res;
+  } catch (e) { console.log('notam', e.message); return answer(502, { error: '항공고시보를 받지 못했어요' }, 'no-store'); }
+}
 
 /* 방문 알림 ─────────────────────────────────────────────── */
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|daum|bingpreview|headless|lighthouse|monitor|curl|wget|python|go-http|axios|node-fetch|java\//i;
