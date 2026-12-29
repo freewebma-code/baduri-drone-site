@@ -430,6 +430,8 @@ let ac = null, out = null, sound = true, lastTick = 0; const buf = {}, on = new 
 try { sound = localStorage.getItem('saju-sound') !== 'off'; } catch {}
 async function wake() {
   try {
+    // 아이폰 무음 스위치가 켜져 있어도 들리게 한다. 사이트에서 소리를 끄면 원래대로 돌린다
+    if (navigator.audioSession) navigator.audioSession.type = sound ? 'playback' : 'auto';
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination);
       ready = Promise.all(Object.keys(SFX).map(k => ac.decodeAudioData(Uint8Array.from(atob(SFX[k]), c => c.charCodeAt(0)).buffer).then(b => { buf[k] = b; }, () => {})));
