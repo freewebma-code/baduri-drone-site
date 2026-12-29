@@ -12,11 +12,6 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
-  // 드론 앱 중계: 한 사람(IP)이 1분에 쓸 수 있는 횟수
-  "ratelimits": [
-    { "name": "VW_TILE_LIMIT", "namespace_id": "7101", "simple": { "limit": 900, "period": 60 } },
-    { "name": "VW_DATA_LIMIT", "namespace_id": "7102", "simple": { "limit": 120, "period": 60 } }
-  ],
   "routes": [
     { "pattern": "baduri.kr", "custom_domain": true },
     { "pattern": "www.baduri.kr", "custom_domain": true },
