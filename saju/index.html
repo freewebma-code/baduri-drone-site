@@ -781,17 +781,19 @@ async function draw(kind, full) {
   const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-132 -440 264 306" width="528" height="612">${face + beard}</svg>`);
   try { await im.decode(); x.drawImage(im, 60, CH - 325, 280, 325); } catch {}
   wrap(say, 390, 1170, 620, 70, H(50), '#ffe48a'); text(card ? card.foot : duo ? '바두리 도사 궁합' : '바두리 도사 사주', 390, 1310, B(30), '#e9d9a2');
-  return new Promise(ok => c.toBlob(b => ok({ blob: b, url: c.toDataURL('image/png') }), 'image/png'));
+  return new Promise((ok, no) => c.toBlob(b => b ? ok({ blob: b, url: c.toDataURL('image/jpeg', .95) }) : no(new Error('image')), 'image/jpeg', .95));
 }
 let shot = null, saver = null;
 window.claude?.use?.('downloads')?.then(d => { saver = d; if ($('pic').open) $('picSave').hidden = !d; }, () => {});
 let kindNow = '';
 async function snap() {
   const kind = kindNow, pick = () => kindNow !== 'day' && $('full1').checked, full = pick(), o = await draw(kind, full); if (kind !== kindNow || full !== pick()) return;
-  shot = new File([o.blob], `바두리도사_${{ saju: '사주', day: '하루운세', luck: '대운', match: '궁합' }[kind]}${full ? '_전체' : ''}.png`, { type: 'image/png' });
+  shot = new File([o.blob], `바두리도사_${{ saju: '사주', day: '하루운세', luck: '대운', match: '궁합' }[kind]}${full ? '_전체' : ''}.jpg`, { type: 'image/jpeg' });
   $('picImg').src = o.url; $('picBox').scrollTop = 0; let can = false; try { can = !window.claude && !!navigator.canShare?.({ files: [shot] }); } catch {}
-  $('picSend').hidden = !can; $('picSave').hidden = !!window.claude && !saver;
-  $('picMsg').textContent = (can ? '보내기를 누르고 카카오톡을 고르세요.' : '이미지를 저장한 뒤 카카오톡 대화방에 올려 주세요.') + (full ? ' 글이 흐리면 카카오톡에서 원본 화질로 보내세요.' : '') + ' 생년월일은 들어가지 않아요.';
+  // 아이폰의 다운로드는 앨범이 아니라 '파일' 앱으로 간다. 앨범에는 공유 창의 '이미지 저장'이나 길게 누르기로만 들어간다
+  album = APPLE && !window.claude ? (can ? 'share' : 'press') : '';
+  $('picSend').hidden = !can; $('picSave').hidden = album === 'press' || (!!window.claude && !saver); $('picSave').textContent = album ? '앨범에 저장' : '이미지 저장';
+  $('picMsg').textContent = (album === 'share' ? '앨범에 저장을 누르고, 열린 창에서 "이미지 저장"을 고르세요. 카톡으로 보내기는 카카오톡을 고르면 돼요.' : album === 'press' ? '위 이미지를 길게 누르고 "사진 앱에 저장"을 고르세요. 안 되면 사파리에서 saju.baduri.kr을 열어 주세요.' : can ? '보내기를 누르고 카카오톡을 고르세요.' : '이미지를 저장한 뒤 카카오톡 대화방에 올려 주세요.') + (full ? ' 글이 흐리면 카카오톡에서 원본 화질로 보내세요.' : '') + ' 생년월일은 들어가지 않아요.';
 }
 async function picture(kind) {
   $('pic').querySelector('.seg').hidden = kind === 'day'; // 하루 운세는 한 장에 다 들어간다
@@ -801,8 +803,11 @@ async function picture(kind) {
 $('full1').onchange = $('full0').onchange = snap;
 $('pic1').onclick = () => picture('saju'); $('pic2').onclick = () => picture('match'); $('pic3').onclick = () => picture('day'); $('pic4').onclick = () => picture('luck');
 $('picClose').onclick = () => $('pic').close();
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let album = '';
 $('picSend').onclick = async () => { try { await navigator.share({ files: [shot] }); } catch (e) { if (e.name !== 'AbortError') $('picMsg').textContent = '이 브라우저에서는 바로 보낼 수 없어요. 이미지를 저장한 뒤 카카오톡에 올려 주세요.'; } };
 $('picSave').onclick = async () => {
+  if (album === 'share') { try { await navigator.share({ files: [shot] }); } catch (e) { if (e.name !== 'AbortError') $('picMsg').textContent = '위 이미지를 길게 누르고 "사진 앱에 저장"을 고르세요.'; } return; }
   try {
     if (saver) await saver.save({ filename: shot.name, data: shot });
     else { const l = document.createElement('a'), u = URL.createObjectURL(shot); l.href = u; l.download = shot.name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
