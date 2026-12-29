@@ -4,6 +4,7 @@
 //    필요한 열쇠 GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET 은 Cloudflare 설정(변수 및 암호)에 넣어 둡니다.
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
 // 5) lotto.baduri.kr (럭키로또 앱 홍보 페이지)는 lotto 폴더를 보여 줍니다. baduri.kr/lotto/ 로 오면 lotto.baduri.kr 로 보냅니다.
+// 6) drone.baduri.kr (드론 비행구역)는 drone 폴더를 보여 주고, /api/ 는 앱이 쓰는 지도·공역 자료를 대신 받아 줍니다 (암호 VWORLD_KEY).
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
 //    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
@@ -31,6 +32,7 @@ export default {
     }
     // 드론 비행구역 앱 홍보 페이지: drone.baduri.kr 은 drone 폴더의 파일을 보여 줍니다 (방문 알림 없음).
     if (u.hostname === DRONE) {
+      if (u.pathname.startsWith('/api/')) return vworld(req, u, env, ctx);
       const a = new URL(u); a.pathname = '/drone' + u.pathname;
       const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
       if (!to) return r;
@@ -60,6 +62,67 @@ export default {
     return res;
   }
 };
+
+/* 드론 비행구역 앱의 지도·공역 중계 ──────────────────────── */
+// 앱은 키 없이 여기로 묻고, 여기서 V-World 인증키(Cloudflare 암호 VWORLD_KEY)를 붙여 대신 물어봅니다.
+// 앱이 쓰는 요청만 받고, 위치나 검색어는 기록하지 않습니다.
+const VW = 'https://api.vworld.kr/req/';
+const VW_LAYERS = /^LT_C_(AIS(PRHC|CTRC|RESC|DNGC|ATZC|UAC|ALTC)|WGISNPGUG)$/;
+const VW_KINDS = {
+  data: { fixed: { service: 'data', request: 'GetFeature', geometry: 'true', attribute: 'true', crs: 'EPSG:4326' }, pass: { data: VW_LAYERS, size: /^\d{1,4}$/, page: /^\d{1,2}$/, geomFilter: /^BOX\([-\d.,]{7,90}\)$/ }, keep: 600 },
+  address: { fixed: { service: 'address', request: 'getAddress', crs: 'epsg:4326', type: 'both' }, pass: { point: /^[\d.]{1,20},[\d.]{1,20}$/ }, keep: 0 },
+  search: { fixed: { service: 'search', request: 'search', crs: 'EPSG:4326', page: '1' }, pass: { size: /^\d{1,2}$/, query: /^.{1,80}$/, type: /^(place|address)$/, category: /^(road|parcel)$/ }, keep: 0, optional: ['category'] },
+};
+const APP_ORIGIN = /^(capacitor:\/\/localhost|https?:\/\/localhost(:\d+)?)$/;
+async function vworld(req, u, env, ctx) {
+  const from = req.headers.get('Origin') || '';
+  const head = { 'Access-Control-Allow-Origin': APP_ORIGIN.test(from) ? from : 'https://' + DRONE, 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff' };
+  const fail = (status, code, text) => new Response(JSON.stringify({ response: { status: 'ERROR', error: { code, text } } }), { status, headers: { ...head, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (req.method !== 'GET') return fail(405, 'METHOD', '받지 않는 요청이에요');
+  const tile = u.pathname.match(/^\/api\/tile\/(Base|Satellite|Hybrid)\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})$/);
+  const name = u.pathname.slice(5), kind = Object.hasOwn(VW_KINDS, name) ? VW_KINDS[name] : null;
+  if (!tile && !kind) return fail(404, 'NOT_FOUND_PATH', '없는 주소예요');
+  // 한 사람이 너무 많이 쓰면 잠시 쉬게 합니다.
+  const limit = tile ? env.VW_TILE_LIMIT : env.VW_DATA_LIMIT, who = req.headers.get('CF-Connecting-IP') || '';
+  if (limit && !(await limit.limit({ key: who })).success) return fail(429, 'BUSY', '요청이 너무 많아요. 잠시 뒤에 다시 해 주세요');
+  const key = env.VWORLD_KEY || 'NONE'; // 암호를 넣기 전에는 V-World가 INVALID_KEY로 답한다
+  let target, keep;
+  if (tile) {
+    const [, layer, z, y, x] = tile;
+    if (+z < 6 || +z > 19) return fail(400, 'BAD_TILE', '없는 지도 조각이에요');
+    keep = 7 * 86400;
+    target = `${VW}wmts/1.0.0/${encodeURIComponent(key)}/${layer}/${z}/${y}/${x}.${layer === 'Satellite' ? 'jpeg' : 'png'}`;
+  } else {
+    const q = new URLSearchParams({ version: '2.0', format: 'json', errorFormat: 'json', ...kind.fixed });
+    for (const [k, ok] of Object.entries(kind.pass)) {
+      const v = u.searchParams.get(k);
+      if (v === null && kind.optional?.includes(k)) continue;
+      if (v === null || !ok.test(v)) return fail(400, 'BAD_' + k.toUpperCase(), '잘못된 요청이에요');
+      q.set(k, v);
+    }
+    keep = kind.keep;
+    u.search = q.toString(); // 저장할 때 쓰는 이름에는 키를 넣지 않는다
+    q.set('key', key); q.set('domain', env.VWORLD_DOMAIN || 'http://localhost');
+    target = `${VW}${name}?${q}`;
+  }
+  const saved = new Request(u.origin + u.pathname + u.search), hit = keep && await caches.default.match(saved);
+  const give = r => { const h = new Headers(r.headers); for (const [k, v] of Object.entries(head)) h.set(k, v); return new Response(r.body, { status: r.status, headers: h }); };
+  if (hit) return give(hit);
+  let r, body;
+  try { r = await fetch(target, { signal: AbortSignal.timeout(25000) }); body = await r.arrayBuffer(); }
+  catch { return fail(504, 'UPSTREAM', '지도 서버가 답하지 않아요'); }
+  const type = r.headers.get('Content-Type') || '';
+  if (tile && !(r.ok && type.startsWith('image/'))) return fail(502, 'TILE', '지도 조각을 받지 못했어요');
+  let good = r.ok;
+  if (!tile) {
+    let j; try { j = JSON.parse(new TextDecoder().decode(body)); } catch { return fail(502, 'BAD', '지도 서버의 답을 읽지 못했어요'); }
+    good = r.ok && j?.response?.status === 'OK'; // 잘못된 답은 저장하지 않는다
+    const e = j?.response?.error; if (j?.response?.status === 'ERROR') return fail(502, String(e?.code || 'BAD'), String(e?.text || '알 수 없는 응답이에요').replaceAll(key, ''));
+  }
+  const out = new Response(body, { status: 200, headers: { 'Content-Type': tile ? type : 'application/json; charset=utf-8', 'Cache-Control': good && keep ? 'public, max-age=' + keep : 'no-store' } });
+  if (good && keep) ctx.waitUntil(caches.default.put(saved, out.clone()));
+  return give(out);
+}
 
 /* 방문 알림 ─────────────────────────────────────────────── */
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|kakaotalk-scrap|yeti|daum|bingpreview|headless|lighthouse|monitor|curl|wget|python|go-http|axios|node-fetch|java\//i;
