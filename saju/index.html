@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>바두리 도사 사주와 궁합</title>
+<meta name="description" content="생년월일시로 보는 무료 사주풀이와 궁합. 용신, 재물, 사랑, 오늘 운세와 대운을 근거와 함께 풀어 드려요.">
+<link rel="canonical" href="https://saju.baduri.kr/"><meta name="theme-color" content="#f4c430">
+<meta property="og:type" content="website"><meta property="og:site_name" content="바두리 도사 사주"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://saju.baduri.kr/"><meta property="og:title" content="바두리 도사 사주와 궁합"><meta property="og:description" content="생년월일시로 보는 무료 사주풀이와 궁합. 용신, 재물, 사랑, 오늘 운세와 대운을 근거와 함께 풀어 드려요."><meta property="og:image" content="https://saju.baduri.kr/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"바두리 도사 사주","url":"https://saju.baduri.kr/"}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@900&display=swap">
+<style>
+:root{--paper:#f4c430;--pale:#ffe48a;--red:#c3271b;--ink:#1c1512;--soft:#4c3a10;
+--e0:#17685c;--e1:#c3271b;--e2:#a35f05;--e3:#fffaf0;--e4:#1c1512;
+--han:"Noto Serif KR","Apple SD Gothic Neo",serif;--head:Hahmlet,"Apple SD Gothic Neo",serif;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);color-scheme:light;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--head);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:34px}h2{font-size:26px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.dark :focus-visible,nav :focus-visible{outline-color:var(--paper)}
+.in{width:100%;max-width:520px;margin:auto;padding-inline:20px}
+[hidden]{display:none!important}
+
+/* 대문: 일월오봉도 */
+#home{height:100svh;min-height:600px;display:flex;flex-direction:column;overflow:clip;position:relative;text-align:center}
+#sign{position:relative;z-index:2;padding:max(22px,3.4vh) 16px 0}
+#roll{display:inline-flex;align-items:center;position:relative;height:50px}
+#roll i{width:11px;height:62px;background:#6b3d12;border-radius:5px;flex:none;position:relative;z-index:1}
+#roll span{background:#fffaf0;height:50px;display:flex;align-items:center;padding:0 16px;font:800 23px var(--head);white-space:pre;animation:unroll .9s var(--out) 1.5s both}
+#roll i:first-child{animation:rl .9s var(--out) 1.5s both}#roll i:nth-child(3){animation:rr .9s var(--out) 1.5s both}
+@keyframes unroll{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes rl{from{transform:translateX(125px)}}@keyframes rr{from{transform:translateX(-125px)}}
+#roll b{font-weight:800;animation:ink .5s var(--out) both;animation-delay:calc(1.9s + var(--i)*75ms)}
+@keyframes ink{from{opacity:0;transform:translateY(-14px) scale(1.5)}}
+#seal{position:absolute;right:-20px;bottom:-22px;width:42px;height:56px;background:var(--red);color:#fff3d6;font:800 15px/1.12 var(--head);display:grid;place-content:center;z-index:2;rotate:5deg;animation:stamp .5s cubic-bezier(.2,1.5,.4,1) 3s both}
+#home h1{font-size:clamp(46px,14vw,72px);margin-top:12px;animation:rise 1s var(--out) .9s both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+#scene{flex:1;min-height:0;width:100%;display:block;overflow:visible;position:relative}
+#scene :is([transform],.rays,.halo,.halo *){transform-box:view-box;transform-origin:0 0}#scene .wing{transform-box:fill-box;transform-origin:50% 100%}
+#scene text{font-family:var(--han);font-weight:900;text-anchor:middle}
+.peak{animation:peak 1.5s var(--out) both;animation-delay:calc(var(--i)*110ms)}
+@keyframes peak{from{transform:translateY(520px)}}
+.orb{animation:orb 2s var(--out) .5s both}@keyframes orb{from{transform:translateY(330px)}}
+.rays{animation:turn 120s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.halo{animation:halo 1.6s var(--out) .8s both}@keyframes halo{from{transform:scale(0) rotate(-200deg)}}
+.halo g{animation:turn 70s linear infinite}.halo g:last-child{animation-direction:reverse;animation-duration:50s}
+.sage{animation:sage 1.5s var(--out) 1s both}@keyframes sage{from{transform:translateY(520px)}}
+.beast{animation:sage 1.3s var(--out) 1.5s both}
+.part{animation:partL 2.6s cubic-bezier(.6,0,.2,1) .5s both}.part.b{animation-name:partR}
+@keyframes partL{from{transform:translateX(190px)}}@keyframes partR{from{transform:translateX(-190px)}}
+.fall{stroke-dasharray:16 9;animation:fall .9s linear infinite}@keyframes fall{to{stroke-dashoffset:-25}}
+.sea{animation:sea 6s linear infinite}.sea.b{animation-duration:9s;animation-direction:reverse}@keyframes sea{to{transform:translateX(60px)}}
+.crane{animation:crane 17s linear 2.6s infinite both}.crane.b{animation-duration:23s;animation-delay:7s}
+@keyframes crane{from{transform:translate(-1000px,-330px)}to{transform:translate(1000px,-440px)}}
+.wing{transform-origin:50% 100%;animation:wing .9s ease-in-out infinite alternate}@keyframes wing{to{transform:scaleY(-.45)}}
+#gate{background:var(--ink);color:#fbeec4;position:relative;z-index:2;padding:16px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+#gate .go:last-child{background:var(--paper);color:var(--ink)}
+#gate p{font-size:14px;line-height:1.5;margin-top:12px;color:#e9d9a2}
+#gate :focus-visible{outline-color:#fff}
+#back1{position:absolute;top:12px;left:12px;height:46px;padding:0 14px;background:var(--pale);font-weight:600;z-index:3}
+.ritual #back1{display:none}
+.lab{font-weight:600;font-size:15px;margin-bottom:-6px}
+select:has(option[value=""]:checked){color:#6b5418;font-weight:500}
+
+/* 궁합 */
+#thread{width:100%;max-width:440px;display:block;margin:10px auto 0;overflow:visible}
+#thread text{text-anchor:middle}
+.meet{animation:meetL 1s var(--out) both}.meet.b{animation-name:meetR}
+@keyframes meetL{from{opacity:0;transform:translateX(-90px)}}@keyframes meetR{from{opacity:0;transform:translateX(90px)}}
+.string{stroke-dasharray:1;animation:string 1.1s cubic-bezier(.6,0,.2,1) .7s both}@keyframes string{from{stroke-dashoffset:1}}
+#score{font:800 74px/1 var(--head);text-align:center;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+#score small{display:inline;font:700 24px var(--head);color:var(--ink)}
+.bars{display:grid;gap:9px;margin-top:18px}
+.bars div{display:grid;grid-template-columns:44px 1fr 34px;align-items:center;gap:10px;font-weight:600}
+.bars i{height:16px;background:var(--pale);display:block}.bars i::before{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:var(--red);transform-origin:0 50%;animation:grow .9s var(--out) calc(1.2s + var(--i)*90ms) both}
+.bars b{text-align:right;font-weight:600}
+@keyframes grow{from{transform:scaleX(0)}}
+.gap2{margin-top:22px}
+.line{height:54px;width:100%;border:3px solid var(--ink);font:700 18px var(--head)}
+
+/* 이미지 창 */
+dialog{border:0;padding:16px;background:var(--ink);color:#fbeec4;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgb(28 21 18/.72)}
+#picBox{max-height:46dvh;overflow:auto;margin-top:10px;overscroll-behavior:contain}dialog img{width:100%;display:block}
+dialog .seg{color:var(--ink)}dialog .seg label:has(:checked){background:var(--red);color:#fff}
+dialog p{font-size:15px;margin:12px 0}
+dialog .go{height:52px;font-size:18px;margin-top:8px}
+dialog .line{border-color:#fbeec4;height:48px;margin-top:8px;font-size:16px}
+dialog :focus-visible{outline-color:var(--paper)}
+
+/* 첫 화면과 원반 */
+#stage{display:flow-root;min-height:100%;overflow:clip;position:relative}
+#dial{display:block;width:min(520px,122vw);position:relative;left:50%;transform:translate(-50%,-47%);margin-bottom:max(-226px,-53vw);transition:transform 1s var(--out);user-select:none}
+#dial text{font-family:var(--han);font-weight:900;text-anchor:middle}
+.ritual{--w:min(400px,84vw,38vh)}
+.ritual #dial{width:var(--w);transform:translate(-50%,0);margin:calc(var(--w)*.62 + 8px) 0 0}
+#dial{overflow:visible}
+
+/* 산신령: 원반 뒤에서 솟아올라(#back) 수염을 늘어뜨리고 두 손을 얹는다(#front) */
+.dosa *{transform-box:fill-box}
+#back{visibility:hidden;transform:translateY(250px);transition:transform 1.1s var(--out) .35s}
+.ritual #back{visibility:visible;transform:none}
+#front .beard{transform:scaleY(0);transform-origin:50% 0;transition:transform .9s cubic-bezier(.2,1.3,.4,1) 1s}
+.ritual #front .beard{transform:none}
+#front .hand{opacity:0;transform:translateY(-26px);transition:transform .4s var(--out) .95s,opacity .15s .95s}
+.ritual #front .hand{opacity:1;transform:none}
+.tiger{transform:translateY(130px);transition:transform .7s cubic-bezier(.2,1.4,.4,1) 1.35s}
+.ritual .tiger{transform:none}
+.sway{transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate}
+.sway.b{animation-duration:2.6s;animation-delay:-1s}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.brow{animation:brow 2.8s ease-in-out infinite alternate}
+@keyframes brow{to{transform:translateY(-4px)}}
+.eye{transform-origin:50% 50%;animation:blink 4.2s infinite}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.cloud{animation:drift 7s ease-in-out infinite alternate}
+.cloud.b{animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-12px)}to{transform:translateX(12px)}}
+.ear{transform-origin:50% 100%;animation:ear 3.1s infinite}
+@keyframes ear{0%,86%,100%{transform:none}91%{transform:rotate(-14deg)}95%{transform:rotate(8deg)}}
+.talk{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;margin-top:18px}
+.talk svg{width:100%;display:block}
+.bub{background:var(--pale);padding:18px 16px;position:relative}
+.bub::before{content:"";position:absolute;right:100%;top:44%;border:solid transparent;border-width:9px 14px 9px 0;border-right-color:var(--pale)}
+.bub h1{font-size:26px}
+#snd{position:absolute;top:12px;right:12px;width:46px;height:46px;background:var(--pale);display:grid;place-items:center;z-index:3}
+#snd svg{width:26px}
+#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}
+@media(prefers-reduced-motion:reduce){#snd{display:none}}
+#ask{padding-bottom:28px;position:relative}
+#ask h1{margin-bottom:6px}
+#ask>p{color:var(--soft)}
+form{display:grid;gap:12px;margin-top:18px}
+.row{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select,input[type=time]{appearance:none;-webkit-appearance:none;width:100%;height:50px;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:var(--pale);padding:0 12px;font-weight:600;font-size:17px;text-align:left}
+input[type=time]:disabled{opacity:.4}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--pale);height:48px}
+.seg label{position:relative;display:grid;place-items:center;font-weight:600;cursor:pointer;transition:color .2s}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--pale)}
+.seg label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px;z-index:1}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;width:24px;height:24px;background:var(--pale);border:3px solid var(--ink);margin:0;flex:none}
+.chk input:checked{background:var(--red);box-shadow:inset 0 0 0 3px var(--pale)}
+.go{height:58px;width:100%;background:var(--red);color:#fff6da;font:800 20px var(--head);transition:transform .16s var(--out)}
+.go:active,.day button:active{transform:scale(.97)}
+#err,#p-err{color:#8f130a;font-weight:600}#err:empty{display:none}
+small{font-size:13.5px;line-height:1.5;color:var(--soft);display:block}
+
+/* 원반이 글자를 맞추는 장면 */
+#rit{display:none;text-align:center;padding-block:14px 16px}
+.ritual #rit{display:block}.ritual #ask{display:none}
+#say{font:800 24px/1.3 var(--head);min-height:1.3em}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.slot{background:var(--pale);height:106px;display:grid;place-content:center;font:900 39px/1.15 var(--han)}
+.slot b{display:block;font-weight:900}
+.stamp{animation:stamp .42s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(2.1) rotate(-7deg)}55%{opacity:1}100%{transform:none}}
+#skip{height:48px;padding:0 20px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* 결과 */
+#app{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+.band{padding-block:36px}
+.band,.top{overflow-x:clip}
+.dark{background:var(--ink);color:#fbeec4}.red{background:var(--red);color:#fff3d6}
+.top{padding-block:22px 34px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-weight:500}
+.bar button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;flex:none}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px;perspective:900px}
+.pil h3{font-size:14px;font-weight:600;text-align:center}
+.pil>div{display:grid;gap:8px;align-content:start}
+.t{aspect-ratio:1/1.12;display:grid;place-content:center;text-align:center}
+.t b{font:900 clamp(34px,10.5vw,52px)/1.1 var(--han);display:block}
+.t span{font-size:13.5px;font-weight:500;line-height:1.3}
+.e0{background:var(--e0);color:#fff}.e1{background:var(--e1);color:#fff}.e2{background:var(--e2);color:#fff}.e3{background:var(--e3);color:var(--ink)}.e4{background:var(--e4);color:#fff}
+.t[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.t.none{background:var(--pale);color:var(--soft)}
+.flip .t{animation:flip .7s var(--out) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes flip{from{opacity:0;transform:rotateX(-88deg)}}
+#tell{margin-top:18px;min-height:78px}
+#tell strong{font-weight:600}
+#wheel{width:100%;max-width:400px;display:block;margin:14px auto 6px;overflow:visible}
+#wheel text{text-anchor:middle}
+.pop{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .8s cubic-bezier(.2,1.4,.4,1);transition-delay:calc(var(--i)*110ms)}
+.on .pop{transform:none}
+.flow{stroke-dasharray:2 11;stroke-linecap:round;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-13}}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:20px -20px 0;padding:4px 20px 12px;scrollbar-width:thin}
+.chips button{flex:none;height:44px;padding:0 14px;background:var(--ink);color:var(--pale);font-weight:600;font-size:15px}
+.long{padding-block:26px;border-top:3px solid var(--ink);scroll-margin-top:8px}
+.long:first-child{margin-top:8px}
+.long h3{font:800 23px/1.3 var(--head);margin-bottom:10px;text-wrap:balance}
+.long p+p{margin-top:12px}
+.long small{margin-top:14px}
+.long small b{font-weight:600;color:var(--ink)}
+.pale .bub{background:var(--paper)}.pale .bub::before{border-right-color:var(--paper)}
+.bub h2{font-size:21px;line-height:1.35}
+.say p+p{margin-top:10px}
+.duo{display:grid;gap:22px;margin-top:20px}
+.duo h3,.list h3{font:700 18px/1.4 var(--head);margin-bottom:2px}
+
+.day{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;gap:8px}
+.day button{height:48px;background:var(--pale);display:grid;place-items:center;transition:transform .16s var(--out)}
+.day svg{width:20px}
+.day time{font:700 19px/1.3 var(--head)}
+#now{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;display:block;margin:auto}
+#rel{display:block;width:100%;max-width:440px;margin:4px auto 14px}
+#rel text{text-anchor:middle}
+.slide{animation:slide .45s var(--out) both}
+@keyframes slide{from{opacity:0;transform:translateX(calc(var(--dir,1)*36px))}}
+.list{display:grid;gap:20px}
+.gap{margin-top:10px}
+.pale{background:var(--pale)}
+
+.years{display:flex;gap:8px;overflow-x:auto;margin:18px -20px 0;padding:6px 20px 14px;scrollbar-width:thin;position:relative}
+.years button{flex:none;width:84px;text-align:center}
+.years .t{aspect-ratio:auto;padding:8px 0 10px;display:block}
+.years .t b{font-size:34px;line-height:1.16}
+.years em{font-style:normal;font-size:14px;font-weight:600;display:block;padding-bottom:4px}
+.years [aria-pressed=true] .t{outline:3px solid var(--ink);outline-offset:2px}
+.years i{font-style:normal;font-size:13.5px;display:block;padding-top:6px;min-height:28px;font-weight:500}
+.say{margin-top:8px;min-height:104px}
+.say h3{font:700 19px/1.4 var(--head)}
+
+nav{position:fixed;inset:auto 0 0;background:var(--ink);color:#d9c890;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);position:relative;padding-inline:0}
+nav .in::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:calc(100%/4 - 10px);margin-inline:5px;background:var(--paper);transform:translateX(calc(var(--at,0)*(100% + 10px)));transition:transform .4s var(--out)}
+nav button{height:62px;font-weight:600;transition:color .2s;position:relative}
+nav button[aria-selected=true]{color:var(--ink)}
+
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div id="sign"><div id="roll"><i></i><span role="img" aria-label="바두리 도사가 봐주는"></span><i></i><div id="seal" aria-hidden="true">바<br>두<br>리</div></div><h1>사주와 궁합</h1></div>
+  <svg id="scene" class="dosa" viewBox="-230 -530 460 600" preserveAspectRatio="xMidYMax meet" role="img" aria-label="해와 달, 다섯 봉우리 앞에 호랑이와 함께 앉은 바두리 도사"></svg>
+  <div id="gate"><div class="in"><div class="two"><button class="go" id="goSaju">내 사주 보기</button><button class="go" id="goMatch">궁합 보기</button></div>
+  <p>절기 시각까지 계산한 만세력으로 풀고,<br>왜 그렇게 풀었는지 근거를 함께 보여 드립니다.</p></div></div>
+</main>
+<section id="stage" hidden>
+  <button id="back1">처음으로</button>
+  <button id="snd" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor" stroke-linejoin="round"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/><path class="off" d="m16.5 9 5 6m0-6-5 6"/></svg></button>
+  <svg id="dial" viewBox="-200 -200 400 400" role="img" aria-label="바두리 도사가 돌리는 천간과 지지 원반">
+    <g id="back" class="dosa"></g>
+    <circle r="198" fill="#c3271b"/><circle r="190" fill="none" stroke="#f4c430" stroke-width="1.5"/>
+    <g id="rb"></g>
+    <circle r="126" fill="#1c1512"/><circle r="119" fill="none" stroke="#f4c430" stroke-width="1.5"/>
+    <g id="rs"></g>
+    <circle r="62" fill="#f4c430"/><g id="tri"></g>
+    <path id="glow" d="M-29 194V92a29 29 0 0 1 58 0V194Z" fill="#ffe48a" opacity="0"/>
+    <path d="M-29 194V92a29 29 0 0 1 58 0V194Z" fill="none" stroke="#ffe48a" stroke-width="6"/>
+    <g id="front" class="dosa"></g>
+  </svg>
+  <section id="ask" class="in">
+    <h1>태어난 순간의 여덟 글자</h1>
+    <p>생년월일시를 넣으면 원반이 돌아 사주를 맞춥니다.</p>
+    <form id="f">
+      <div class="two">
+        <div class="seg" role="radiogroup" aria-label="달력"><label><input type="radio" name="cal" id="solar" checked>양력</label><label><input type="radio" name="cal" id="lunar">음력</label></div>
+        <div class="seg" role="radiogroup" aria-label="성별"><label><input type="radio" name="sex" id="female">여성</label><label><input type="radio" name="sex" id="male">남성</label></div>
+      </div>
+      <span class="lab">태어난 날</span>
+      <div class="row"><select id="y" aria-label="태어난 해"></select><select id="m" aria-label="태어난 달"></select><select id="d" aria-label="태어난 날"></select></div>
+      <label class="chk" id="leapRow" hidden><input type="checkbox" id="leap">윤달이에요</label>
+      <span class="lab">태어난 시각</span>
+      <div class="two"><input type="time" id="time" aria-label="태어난 시각"><label class="chk"><input type="checkbox" id="unknown">시간을 몰라요</label></div>
+      <p id="err" role="alert"></p>
+      <button class="go">사주 보기</button>
+      <small>이름은 받지 않아요. 입력한 정보는 이 화면에서 계산에만 쓰고 저장하거나 보내지 않습니다.</small>
+    </form>
+  </section>
+  <section id="rit" class="in">
+    <p id="say" aria-live="polite"></p>
+    <div id="slots"></div>
+    <button id="skip">바로 결과 보기</button>
+  </section>
+</section>
+
+<div id="app" hidden>
+  <section id="v1" role="tabpanel" aria-label="내 사주">
+    <div class="top"><div class="in">
+      <div class="bar"><span id="who"></span><button id="again">다시 입력</button></div>
+      <h1 id="title"></h1>
+      <div class="pil" id="pil"></div>
+      <p id="tell" aria-live="polite"></p>
+      <button class="go gap2" id="pic1">결과 이미지로 저장하고 보내기</button>
+    </div></div>
+    <div class="band dark"><div class="in">
+      <h2 id="elT"></h2>
+      <svg id="wheel" viewBox="0 0 400 372" role="img"></svg>
+      <p id="elP"></p>
+    </div></div>
+    <div class="band red"><div class="in">
+      <h2 id="chT"></h2><div class="duo" id="ch"></div>
+    </div></div>
+    <div class="band pale"><div class="in">
+      <h2>바두리 도사의 자세한 풀이</h2>
+      <div class="talk"><svg id="bust2" class="dosa" viewBox="-132 -440 264 306" role="img" aria-label="바두리 도사"></svg><div class="bub"><h2 id="first"></h2></div></div>
+      <div class="chips" id="chips"></div>
+      <div id="longs"></div>
+    </div></div>
+    <div class="band"><div class="in"><small id="how"></small></div></div>
+  </section>
+
+  <section id="v2" role="tabpanel" aria-label="오늘 운세" hidden>
+    <div class="top"><div class="in">
+      <div class="day"><button id="prev" aria-label="전날"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3 6 10l7 7"/></svg></button><time id="date"></time><button id="next" aria-label="다음 날"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="m7 3 7 7-7 7"/></svg></button></div>
+      <button id="now">오늘로 돌아가기</button>
+      <div id="dayBox"><svg id="rel" viewBox="0 0 440 210" role="img"></svg><div class="talk"><svg id="bust" class="dosa" viewBox="-132 -440 264 306" role="img" aria-label="바두리 도사"></svg><div class="bub"><h1 id="dT"></h1></div></div><p id="dP" class="gap"></p></div>
+    </div></div>
+    <div class="band red"><div class="in list" id="dL"></div></div>
+    <div class="band dark"><div class="in"><h2 id="bT"></h2><p id="bP" class="gap"></p></div></div>
+  </section>
+
+  <section id="v3" role="tabpanel" aria-label="대운" hidden>
+    <div class="top"><div class="in">
+      <h1 id="lT"></h1><p class="gap">대운은 10년마다 바뀌는 큰 계절이에요. 순풍은 나를 살리는 기운이, 맞바람은 버거운 기운이 드는 때예요.</p>
+      <div class="years" id="luck"></div><div class="say" id="lS" aria-live="polite"></div>
+    </div></div>
+    <div class="band pale"><div class="in">
+      <h2>해마다 부는 바람</h2>
+      <div class="years" id="yrs"></div><div class="say" id="yS" aria-live="polite"></div>
+    </div></div>
+  </section>
+  <section id="v4" role="tabpanel" aria-label="궁합" hidden>
+    <div class="top" id="mAsk"><div class="in">
+      <h1>두 사람의 궁합</h1><p class="gap">본인의 사주는 이미 받았으니, 상대가 태어난 때를 알려 주세요.</p>
+      <div id="mForm"></div>
+    </div></div>
+    <div id="mOut" hidden>
+      <div class="top"><div class="in">
+        <div class="bar"><span id="mWho"></span><button id="mAgain">상대 바꾸기</button></div>
+        <svg id="thread" viewBox="0 0 440 205" role="img"></svg>
+        <p id="score"></p>
+        <div class="bars" id="mBars"></div>
+        <button class="go gap2" id="pic2">궁합 이미지로 저장하고 보내기</button>
+      </div></div>
+      <div class="band pale"><div class="in">
+        <h2>바두리 도사의 궁합 풀이</h2>
+        <div class="talk"><svg id="bust3" class="dosa" viewBox="-132 -440 264 306" role="img" aria-label="바두리 도사"></svg><div class="bub"><h2 id="mSay"></h2></div></div>
+        <div class="chips" id="mChips"></div><div id="mList"></div>
+      </div></div>
+      <div class="band"><div class="in"><small>점수는 마음(일간) 25, 생활(일지) 30, 채움(용신) 25, 집안(띠) 10, 사회(월지) 10의 비중으로 이 사이트가 정한 셈법이에요. 전통에 정해진 점수표는 없고, 사이의 좋고 나쁨은 두 사람이 만들어 갑니다. 재미와 참고로 봐 주세요.</small></div></div>
+    </div>
+  </section>
+  <nav><div class="in" role="tablist"><button role="tab" id="t1">내 사주</button><button role="tab" id="t2">오늘 운세</button><button role="tab" id="t3">대운</button><button role="tab" id="t4">궁합</button></div></nav>
+</div>
+
+<dialog id="pic" aria-label="결과 이미지"><div class="seg" role="radiogroup" aria-label="이미지에 담을 내용"><label><input type="radio" name="full" id="full1" checked>전체 풀이</label><label><input type="radio" name="full" id="full0">요약 한 장</label></div><div id="picBox" tabindex="0"><img id="picImg" alt="결과 이미지"></div><p id="picMsg"></p><button class="go" id="picSend">카톡으로 보내기</button><button class="go" id="picSave">이미지 저장</button><button class="line" id="picClose">닫기</button></dialog>
+
+<script src="saju.js"></script>
+<script src="reading.js"></script>
+<script src="sfx.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), S = Saju, calm = matchMedia('(prefers-reduced-motion:reduce)');
+const EL = ['목', '화', '토', '금', '수'], EH = [...'木火土金水'], EN = ['나무', '불', '흙', '쇠', '물'];
+const EC = ['#1f8374', '#d8382a', '#a86608', '#fffaf0', '#3d6f9e'];
+const bs = p => S.MAIN[p.b], ko = p => S.STEMS_KO[p.s] + S.BRANCHES_KO[p.b], pad = n => String(n).padStart(2, '0');
+// 받침에 맞는 조사 붙이기: J('산', '은', '는') → 산은
+const J = (w, a, b) => w + ((w.charCodeAt(w.length - 1) - 44032) % 28 > 0 ? a : b);
+
+// 일간별: 이름, 제목, 타고난 힘, 조심할 점, 어울리는 자리
+const ME = [
+  ['갑목', '곧게 뻗는 큰 나무', '시작하는 힘이 좋습니다. 목표가 서면 옆을 보지 않고 위로 자라고, 책임을 맡을수록 단단해집니다.', '굽히는 일을 지는 것으로 여기기 쉽습니다. 큰 바람이 불 때는 잠시 휘어 주는 편이 오래 갑니다.', '새 일을 벌이거나 사람을 이끄는 자리, 긴 호흡으로 키우는 일.'],
+  ['을목', '바위틈에도 피는 꽃과 덩굴', '어떤 환경에서도 길을 찾아냅니다. 사람과 상황을 부드럽게 읽고, 기댈 곳을 알아보는 눈이 있습니다.', '맞춰 주다 내 뜻을 놓칠 수 있습니다. 싫은 것은 작을 때 말해 두세요.', '사람을 잇는 일, 디자인과 기획, 섬세한 조율이 필요한 자리.'],
+  ['병화', '한낮의 태양', '숨기는 것 없이 환합니다. 있는 자리의 온도를 올리고, 표현하고 알리는 일에서 빛이 납니다.', '금방 뜨거워진 만큼 금방 식기도 합니다. 마무리를 맡아 줄 짝이나 장치를 곁에 두세요.', '무대와 화면, 교육과 홍보처럼 많은 사람을 비추는 자리.'],
+  ['정화', '밤을 밝히는 등불', '한 곳을 깊이 비춥니다. 남이 놓치는 마음을 알아채고, 집중한 일은 끝까지 다듬습니다.', '속으로 오래 태우는 편입니다. 서운함은 재가 되기 전에 꺼내 놓으세요.', '연구와 상담, 글쓰기처럼 깊이가 값이 되는 일.'],
+  ['무토', '움직이지 않는 큰 산', '믿음직합니다. 쉽게 흔들리지 않고, 사람들이 기대어 쉬어 가는 중심이 됩니다.', '움직이기까지 오래 걸립니다. 완벽한 때를 기다리기보다 작은 걸음을 먼저 떼어 보세요.', '운영과 관리, 중재, 큰 그릇이 필요한 자리.'],
+  ['기토', '곡식을 기르는 밭', '무엇이든 품어 키웁니다. 실속을 알고, 가진 것을 쓸모 있게 바꾸는 솜씨가 있습니다.', '걱정까지 품어 버리기 쉽습니다. 남의 몫은 남에게 돌려주세요.', '사람을 기르는 일, 살림과 재무, 꼼꼼한 기획.'],
+  ['경금', '벼리기 전의 원석과 큰 칼', '결단이 빠르고 의리가 굳습니다. 복잡한 것을 잘라 단순하게 만드는 힘이 있습니다.', '말이 칼이 될 때가 있습니다. 옳은 말일수록 한 박자 늦게 꺼내면 더 잘 닿습니다.', '승부가 분명한 일, 기술과 현장, 판단을 내리는 자리.'],
+  ['신금', '잘 다듬어진 보석', '감각이 예민하고 기준이 높습니다. 작은 차이를 알아보고 완성도를 끌어올립니다.', '스스로에게도 흠을 찾습니다. 팔십 점에서 내보이는 연습이 도움이 됩니다.', '정밀함과 미감이 필요한 일, 품질과 분석, 브랜드.'],
+  ['임수', '끝이 보이지 않는 바다', '생각의 폭이 넓고 흐름을 읽습니다. 낯선 곳에서도 금세 물길을 냅니다.', '너무 넓게 퍼지면 깊이를 잃습니다. 올해 할 일 하나를 정해 두세요.', '기획과 유통, 해외, 변화가 많은 현장.'],
+  ['계수', '스며드는 봄비', '조용히 스며들어 바꿉니다. 직관이 좋고, 배우고 받아들이는 속도가 빠릅니다.', '분위기에 쉽게 젖습니다. 혼자 맑아지는 시간을 일정에 넣어 두세요.', '연구와 창작, 돌봄, 뒤에서 판을 짜는 일.']];
+
+// 십성별: 뜻, 오늘 제목, 오늘 설명, 일, 돈, 사람, 긴 흐름 제목, 긴 흐름 설명
+const GOD = {
+  비견: ['나와 같은 기운. 자존심, 독립심, 동료', '내 걸음으로 가도 좋은 날', '나와 같은 기운이 들어와 뚝심이 살아납니다.', '혼자 끝낼 수 있는 일부터 잡으세요.', '함께 쓰는 돈은 몫을 먼저 정하세요.', '오래 본 친구에게서 힘을 얻습니다.', '홀로 서는 때', '독립하거나 내 이름을 걸기 좋은 흐름입니다. 경쟁자도 함께 늘어나니 내 영역을 분명히 해 두세요.'],
+  겁재: ['나와 닮았지만 겨루는 기운. 승부욕, 추진력', '승부욕이 켜지는 날', '비슷한 힘끼리 부딪혀 기세가 오릅니다.', '속도는 좋으니 확인을 한 번 더 하세요.', '충동구매와 보증은 피하세요.', '이기려는 말 한마디를 삼키면 편해집니다.', '겨루며 크는 때', '강한 상대를 만나 실력이 부쩍 느는 시기입니다. 돈과 사람의 드나듦이 크니 큰 동업은 문서로 남기세요.'],
+  식신: ['내가 낳는 기운. 표현, 재주, 먹을 복', '손재주와 입맛이 트이는 날', '내 안의 것이 자연스럽게 밖으로 흐릅니다.', '만들고 쓰고 다듬는 일이 잘 풀립니다.', '배우고 먹는 데 쓰는 돈은 아깝지 않습니다.', '밥 한 끼가 관계를 풀어 줍니다.', '재주가 여무는 때', '좋아하는 일을 꾸준히 쌓으면 그것이 밥이 됩니다. 건강과 여유도 함께 돌보기 좋은 흐름입니다.'],
+  상관: ['틀을 깨는 표현의 기운. 재치, 말솜씨, 반항', '말에 날개가 달리는 날', '틀을 벗어난 생각이 번뜩입니다.', '아이디어는 오늘, 결정은 내일로 나누세요.', '기분이 지갑을 열기 쉬운 날입니다.', '농담의 수위를 한 단계 낮추세요.', '틀을 깨는 때', '새로운 방식으로 이름을 알리는 시기입니다. 윗사람이나 규칙과 부딪히기 쉬우니 표현을 다듬으세요.'],
+  편재: ['크게 움직이는 재물. 사업 감각, 활동력', '바깥에서 기회가 오는 날', '움직이는 만큼 손에 잡히는 것이 있습니다.', '사람을 만나고 제안을 던져 보세요.', '들어오는 만큼 나가니 한도를 정하세요.', '새로 만난 사람과 말이 잘 통합니다.', '판을 넓히는 때', '활동 반경이 커지고 돈의 단위가 달라집니다. 들고 나는 폭이 크니 절반은 묶어 두세요.'],
+  정재: ['차곡차곡 쌓는 재물. 성실, 알뜰함', '꼼꼼함이 이득이 되는 날', '작은 것을 챙기면 결과가 단단해집니다.', '미뤄 둔 정리와 계산을 끝내기 좋습니다.', '고정비를 들여다보면 새는 곳이 보입니다.', '약속을 지키는 모습이 마음을 얻습니다.', '차곡차곡 쌓는 때', '꾸준한 수입과 안정된 생활이 자리 잡는 흐름입니다. 욕심을 줄일수록 오래 남습니다.'],
+  편관: ['나를 누르는 강한 기운. 도전, 긴장, 카리스마', '긴장이 실력이 되는 날', '압박이 있지만 넘으면 한 뼘 자랍니다.', '가장 어려운 일을 오전에 끝내세요.', '큰 결정은 하루 미뤄도 늦지 않습니다.', '날 선 말은 상대의 피로로 읽어 주세요.', '시험대에 서는 때', '책임과 압박이 함께 커지고, 버티면 자리가 올라갑니다. 몸을 먼저 챙기는 것이 전략입니다.'],
+  정관: ['나를 바르게 세우는 기운. 명예, 규칙, 책임', '바르게 하면 인정받는 날', '질서와 예의가 내 편이 되어 줍니다.', '보고와 면접, 공식적인 자리에 좋습니다.', '계약서는 원칙대로 읽고 서명하세요.', '윗사람에게 먼저 인사를 건네 보세요.', '이름이 서는 때', '직함과 평판이 생기는 흐름입니다. 원칙을 지킨 일이 뒤늦게 큰 신뢰로 돌아옵니다.'],
+  편인: ['남다르게 배우는 기운. 직관, 독특한 재능', '혼자만의 생각이 깊어지는 날', '남들이 지나친 것이 눈에 들어옵니다.', '조사와 공부, 구상에 시간을 쓰세요.', '귀가 솔깃한 이야기는 출처부터 확인하세요.', '답장이 늦어도 이유를 짧게 알려 주세요.', '깊이 파고드는 때', '전문성과 자격을 쌓기 좋은 시기입니다. 생각이 많아지니 몸을 쓰는 습관을 곁에 두세요.'],
+  정인: ['나를 길러 주는 기운. 배움, 보살핌, 문서', '도움이 저절로 오는 날', '나를 돌봐 주는 기운이 들어옵니다.', '모르는 것은 물어보면 바로 풀립니다.', '문서와 계약에서 이로운 소식이 있습니다.', '부모님이나 스승에게 연락해 보세요.', '보살핌을 받는 때', '배움과 문서, 귀인의 덕이 있는 흐름입니다. 받은 만큼 직접 움직여야 내 것이 됩니다.']};
+const KEEP = ['산책과 초록 식물, 이른 아침 시간', '햇볕과 운동, 사람들과 어울리는 자리', '규칙적인 식사와 정리된 방', '마감과 정돈, 분명하게 거절하는 연습', '충분한 잠과 물, 조용히 생각하는 시간'];
+const LACK = ['새로 시작하는 힘', '드러내고 표현하는 힘', '중심을 잡고 버티는 힘', '끊고 맺는 힘', '쉬면서 채우는 힘'];
+
+/* 소리. 브라우저 규칙상 버튼을 누른 뒤에만 켤 수 있다 */
+let ac = null, out = null, sound = true, lastTick = 0; const buf = {};
+try { sound = localStorage.getItem('saju-sound') !== 'off'; } catch {}
+async function wake() {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination);
+      for (const k in SFX) ac.decodeAudioData(Uint8Array.from(atob(SFX[k]), c => c.charCodeAt(0)).buffer).then(b => { buf[k] = b; }, () => {});
+    }
+    out.gain.value = sound ? 1 : 0; if (ac.state !== 'running') await ac.resume();
+  } catch {}
+}
+function play(k, vol, after = 0, rate = 1) {
+  if (!sound || !buf[k] || ac.state !== 'running') return;
+  const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = buf[k]; n.playbackRate.value = rate; g.gain.value = vol;
+  n.connect(g).connect(out); n.start(ac.currentTime + after);
+}
+const showSnd = () => { $('snd').setAttribute('aria-pressed', sound); $('snd').title = sound ? '소리 끄기' : '소리 켜기'; };
+$('snd').onclick = async () => { sound = !sound; showSnd(); try { localStorage.setItem('saju-sound', sound ? 'on' : 'off'); } catch {} await wake(); };
+showSnd();
+
+/* 원반 */
+const ring = (a, r, z, c) => a.map((g, i) => `<text y="${r + z * .36}" font-size="${z}" fill="${c}" transform="rotate(${-i * 360 / a.length})">${g}</text>`).join('');
+$('rb').innerHTML = ring(S.BRANCHES, 158, 38, '#ffe48a'); $('rs').innerHTML = ring(S.STEMS, 92, 30, '#fff6da');
+const R = 50, pt = k => [R * Math.sin(k * 2.0944), -R * Math.cos(k * 2.0944)].map(v => v.toFixed(2)).join(' ');
+$('tri').innerHTML = ['#c3271b', '#17685c', '#1c1512'].map((c, k) => `<path fill="${c}" d="M${pt(k)}A${R} ${R} 0 0 1 ${pt(k + 1)}A${R / 2} ${R / 2} 0 0 1 0 0A${R / 2} ${R / 2} 0 0 0 ${pt(k)}Z"/>`).join('');
+const dial = { b: 0, s: 0, t: 0 }; let tween = null, last = 0, live = false;
+const ease = x => x < .5 ? 8 * x ** 4 : 1 - 8 * (1 - x) ** 4;
+function paint() { for (const [id, k] of [['rb', 'b'], ['rs', 's'], ['tri', 't']]) $(id).setAttribute('transform', `rotate(${dial[k].toFixed(2)})`); }
+function frame(now) {
+  if (!live) return;
+  const dt = Math.min(50, now - last); last = now;
+  if (tween) {
+    const x = Math.max(0, Math.min(1, (now - tween.at) / tween.ms)), e = ease(x), notch = Math.round(dial.b / 30);
+    dial.b = tween.b0 + (tween.b1 - tween.b0) * e; dial.s = tween.s0 + (tween.s1 - tween.s0) * e; dial.t += dt * .25 * Math.sin(Math.PI * x);
+    // 지지 한 칸이 창을 지날 때마다 딸깍
+    if (Math.round(dial.b / 30) !== notch && now - lastTick > 28) { lastTick = now; play('wheel', .4, 0, .95 + Math.random() * .1); }
+    if (x === 1) { const f = tween.done; tween = null; f(); }
+  } else if (!document.body.classList.contains('ritual')) { dial.b += dt * .006; dial.s -= dt * .009; dial.t += dt * .012; }
+  paint(); requestAnimationFrame(frame);
+}
+function run() { paint(); if (live || calm.matches) return; live = true; last = performance.now(); requestAnimationFrame(frame); }
+// 글자가 창 안에 바로 서도록, 정해진 방향으로 반 바퀴 넘게 돌아 멈춘다
+const near = (from, to, dir) => { const d = ((to - from) * dir % 360 + 360) % 360; return from + dir * (d + (d < 150 ? 360 : 0)); };
+const spin = (p, ms) => new Promise(done => { tween = { at: performance.now(), ms, b0: dial.b, s0: dial.s, b1: near(dial.b, p.b * 30, 1), s1: near(dial.s, p.s * 36, -1), done }; });
+const wait = ms => new Promise(f => setTimeout(f, ms));
+
+/* 산신령 그림. 좌표는 원반과 같고, 원반 윗변이 y=-198 */
+const HAIR = '#fffaf0', SHADE = '#e6d3a0', SKIN = '#eebc8a', INK = '#1c1512';
+const cloud = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="cloud ${c}" d="M-70 0c-22 0-22-30 2-30 2-24 38-30 48-10 14-16 44-8 42 14 26-6 36 26 10 26Z" fill="#ffe48a"/></g>`;
+const face = `<circle cx="0" cy="-330" r="104" fill="#ffe48a"/>
+<path d="M-128-130C-134-226-84-262 0-262S134-226 128-130Z" fill="${HAIR}"/><path d="M128-130C134-226 84-262 30-262 74-232 86-190 84-130Z" fill="${SHADE}"/>
+<path d="M-40-262 0-196 40-262" fill="none" stroke="#c3271b" stroke-width="12"/>
+<g class="head"><path d="M-54-300C-70-376-36-398 0-398S70-376 54-300L62-262H-62Z" fill="${HAIR}"/>
+<path d="M54-300C66-352 50-388 22-396 40-370 40-330 40-262H62Z" fill="${SHADE}"/>
+<ellipse cx="0" cy="-411" rx="21" ry="19" fill="${HAIR}"/><path d="M-19-396H19" stroke="#c3271b" stroke-width="9"/><path d="M-38-416 38-404" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+<path d="M-46-326c-16-6-18 22-4 40M46-326c16-6 18 22 4 40" fill="${SKIN}" stroke="${SKIN}" stroke-width="4"/>
+<path d="M-46-330C-46-372-26-384 0-384S46-372 46-330 30-266 0-266-46-290-46-330Z" fill="${SKIN}"/>
+<path d="M-18-366q18-7 36 0M-14-357q14-5 28 0" fill="none" stroke="#c98d58" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="-31" cy="-309" rx="9" ry="6" fill="#dc8b62"/><ellipse cx="31" cy="-309" rx="9" ry="6" fill="#dc8b62"/>
+<g class="eye"><path d="M-29-323q10-9 20 0M9-323q10-9 20 0" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><circle cx="-18" cy="-321" r="3.6" fill="${INK}"/><circle cx="18" cy="-321" r="3.6" fill="${INK}"/></g>
+<path d="M-3-324c-3 12-9 18-6 23 4 5 14 5 18 0 3-5-3-11-6-23Z" fill="#dda06c"/>
+<g class="brow"><path d="M-8-338C-22-352-44-348-60-318-46-330-26-332-8-332ZM8-338C22-352 44-348 60-318 46-330 26-332 8-332Z" fill="${HAIR}" stroke="${SHADE}" stroke-width="1.5"/></g></g>`;
+const beard = `<g class="beard"><g class="sway"><path d="M-46-306C-54-236-44-176-22-140-16-128-6-114 4-100 6-118 18-128 26-146 46-180 54-236 46-306 34-284 18-286 0-286S-34-284-46-306Z" fill="${HAIR}"/><path d="M46-306C54-236 46-180 26-146 18-128 6-118 4-100 14-160 34-200 30-287 38-290 42-298 46-306Z" fill="${SHADE}"/><path d="M-26-262C-30-216-22-176-10-148M-6-256C-8-214-4-176 2-140" fill="none" stroke="${SHADE}" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M-9-281q9 7 18 0" fill="none" stroke="#a5372a" stroke-width="5" stroke-linecap="round"/>
+<g class="sway b"><path d="M0-297C-14-303-36-298-54-262-34-280-14-284 0-289 14-284 34-280 54-262 36-298 14-303 0-297Z" fill="${HAIR}" stroke="${SHADE}" stroke-width="1.5"/></g></g>`;
+const staff = `<g id="staff"><path d="M-146-120C-140-220-154-300-146-372-142-404-112-408-108-386-105-368-128-364-130-380" fill="none" stroke="#6b3d12" stroke-width="11" stroke-linecap="round"/><path d="M-146-352q-20 6-20 16" fill="none" stroke="#c3271b" stroke-width="3"/><circle cx="-166" cy="-325" r="11" fill="#a35f05"/><circle cx="-166" cy="-303" r="16" fill="#a35f05"/></g>`;
+const tiger = `<g class="tiger"><g transform="translate(150 -188) rotate(12)"><g class="ear"><circle cx="-29" cy="-42" r="14" fill="#d9731a"/><circle cx="-29" cy="-42" r="7" fill="${INK}"/></g><g class="ear" style="animation-delay:-1.2s"><circle cx="29" cy="-42" r="14" fill="#d9731a"/><circle cx="29" cy="-42" r="7" fill="${INK}"/></g>
+<path d="M-46-8C-48-44-24-56 0-56S48-44 46-8 24 34 0 34-44 22-46-8Z" fill="#e8872a"/><path d="M0-55v17M-12-53l3 13M12-53l-3 13M-46-14l15 4M-45 0l14 1M46-14l-15 4M45 0l-14 1" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="-11" cy="8" rx="16" ry="13" fill="${HAIR}"/><ellipse cx="11" cy="8" rx="16" ry="13" fill="${HAIR}"/><path d="M-8-6H8L0 4Z" fill="${INK}"/>
+<g class="eye"><circle cx="-18" cy="-18" r="9" fill="#ffe48a"/><circle cx="18" cy="-18" r="9" fill="#ffe48a"/><circle cx="-19" cy="-16" r="4.5" fill="${INK}"/><circle cx="17" cy="-16" r="4.5" fill="${INK}"/></g></g></g>`;
+const hand = x => `<g class="hand"><path d="M${x - 34}-176c2-34 66-34 68 0Z" fill="${HAIR}" stroke="${SHADE}" stroke-width="2"/><path d="M${x - 20}-172v14M${x - 7}-172v19M${x + 7}-172v19M${x + 20}-172v14" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/></g>`;
+$('back').innerHTML = cloud(-150, -236, 1, '') + cloud(140, -290, .9, 'b') + staff + face + tiger;
+$('front').innerHTML = beard + hand(-88) + hand(88);
+$('bust').innerHTML = $('bust2').innerHTML = $('bust3').innerHTML = face + beard;
+
+/* 대문 그림. 도사와 같은 좌표를 쓰고, 넓은 화면을 위해 봉우리와 파도는 좌우로 길게 그린다 */
+{
+  const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const peak = (x, top, w, i) => `<g class="peak" style="--i:${i}"><path d="M${x - w} 80C${x - w * .8} ${top * .45} ${x - w * .5} ${top + 30} ${x} ${top}S${x + w * .8} ${top * .45} ${x + w} 80Z" fill="#17685c"/><path d="M${x} ${top}C${x + w * .5} ${top + 30} ${x + w * .8} ${top * .45} ${x + w} 80H${x + w * .25}C${x + w * .4} ${top * .4} ${x + w * .2} ${top + 90} ${x} ${top}Z" fill="#0f4a42"/><path d="M${x - w * .62} ${top * .52}C${x - w * .42} ${top + 52} ${x - w * .2} ${top + 22} ${x} ${top + 14}" fill="none" stroke="#5fb39a" stroke-width="5" stroke-linecap="round"/></g>`;
+  const pine = (x, k) => `<g transform="translate(${x} 40) scale(${k} 1)"><path d="M0 40C-6-40 22-70 4-130-8-170 14-200 30-226M6-120C-14-140-30-146-46-150" fill="none" stroke="#a8321f" stroke-width="15" stroke-linecap="round"/>${[[34, -238, 56], [-48, -160, 44], [48, -186, 40], [-6, -204, 40]].map(([a, b, c]) => `<path d="M${a - c} ${b + 12}C${a - c} ${b - 14} ${a - c * .4} ${b - 26} ${a} ${b - 24}S${a + c} ${b - 14} ${a + c} ${b + 12}Q${a} ${b + 22} ${a - c} ${b + 12}Z" fill="#0f4a42"/><path d="M${a - c * .7} ${b - 4}Q${a} ${b - 26} ${a + c * .5} ${b - 10}" fill="none" stroke="#2a9b89" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>`;
+  const sea = (y, c, l, cls) => `<g class="sea ${cls}"><path d="M-1320 ${y}${seq(44, () => 'q30-34 60 0')}V140H-1320Z" fill="${c}"/><path d="M-1320 ${y + 11}${seq(44, () => 'm8 0q22-24 44 0m8 0')}" fill="none" stroke="${l}" stroke-width="3"/></g>`;
+  const bird = c => `<g class="crane ${c}"><path d="M-30 0C-10-8 16-8 34 2 50 0 60-12 72-14L78-10 62-6C52 8 34 14 6 10Z" fill="#fffaf0"/><path d="M-30 0-46 6-28 8Z" fill="#1c1512"/><path d="M72-14l5 1" stroke="#c3271b" stroke-width="5" stroke-linecap="round"/><path class="wing" d="M-8 0C-16-26-8-44 14-56 16-34 24-16 26 0Z" fill="#fffaf0" stroke="#1c1512" stroke-width="1.5"/></g>`;
+  const ray = seq(12, i => { const a = i * Math.PI / 6, b = a + .26, p = v => `${(900 * Math.cos(v)).toFixed()} ${(900 * Math.sin(v)).toFixed()}`; return `M0 0L${p(a)} ${p(b)}Z`; });
+  const robe = `<path d="M-128-134C-160-60-196 4-186 60H186C196 4 160-60 128-134Z" fill="#fffaf0"/><path d="M128-134C160-60 196 4 186 60H96C116-10 104-80 84-134Z" fill="#e6d3a0"/><path d="M-120-96C-128-40-90-6-4-14V-66C-50-60-84-76-92-110ZM120-96C128-40 90-6 4-14V-66C50-60 84-76 92-110Z" fill="#fffaf0" stroke="#e6d3a0" stroke-width="3"/><path d="M-6-68V-12M6-68V-12" stroke="#c3271b" stroke-width="7"/><path d="M-150 60C-120 16-40 22 0 40 40 22 120 16 150 60Z" fill="#f3e4bb"/>`;
+  const peaks = [[-960, -330, 170], [960, -330, 170], [-740, -410, 180], [740, -410, 180], [-520, -330, 160], [520, -330, 160], [-350, -400, 150], [350, -400, 150], [0, -470, 190], [-205, -330, 130], [205, -330, 130], [-112, -270, 110], [112, -270, 110]];
+  $('scene').innerHTML = `<g transform="translate(0 -330)"><path class="rays" d="${ray}" fill="#ffe48a"/></g>
+    <circle class="orb" cx="168" cy="-462" r="40" fill="#c3271b"/><circle class="orb" cx="-168" cy="-462" r="40" fill="#fffaf0"/>
+    ${peaks.map(([x, t, w], i) => peak(x, t, w, i % 7)).join('')}
+    <g class="peak" style="--i:9">${[-640, -432, 432, 640].map(x => `<path d="M${x}-170V60" stroke="#fffaf0" stroke-width="20"/><path class="fall" d="M${x - 5}-170V60M${x + 5}-162V60" stroke="#5fb39a" stroke-width="3"/>`).join('')}</g>
+    ${bird('')}${bird('b')}
+    <g transform="translate(0 -318) scale(.74)"><g class="halo"><circle r="198" fill="#c3271b"/><circle r="190" fill="none" stroke="#f4c430" stroke-width="2"/><g>${ring(S.BRANCHES, 158, 38, '#ffe48a')}</g><circle r="126" fill="#1c1512"/><circle r="119" fill="none" stroke="#f4c430" stroke-width="2"/><g>${ring(S.STEMS, 100, 28, '#fff6da')}</g></g></g>
+    ${pine(-330, 1)}${pine(330, -1)}${pine(-620, -1)}${pine(640, 1)}
+    <g class="part">${cloud(-196, -120, 1.5, '')}${cloud(-420, -60, 1.9, 'b')}</g><g class="part b">${cloud(200, -150, 1.4, 'b')}${cloud(430, -80, 1.9, '')}</g>
+    ${sea(6, '#0f4a42', '#5fb39a', 'b')}
+    <g class="beast"><path d="M108 62C96-20 150-62 206-50 246-40 250 10 246 62Z" fill="#e8872a"/><path d="M176-50q6 22-2 36M204-50q4 24-6 42M230-34q-2 22-12 34" fill="none" stroke="#1c1512" stroke-width="7" stroke-linecap="round"/></g>
+    <g class="sage"><g transform="translate(-14 6)">${staff.replace('id="staff"', '')}<path d="M-146-124V40" stroke="#6b3d12" stroke-width="11"/></g>${face.replace(/^<circle[^>]*>/, '')}${robe}${beard}</g>
+    <g class="beast"><g transform="translate(-22 178) scale(1.18)">${tiger.replace('class="tiger"', '')}</g></g>
+    ${sea(40, '#1c1512', '#f4c430', '')}`;
+  $('roll').querySelector('span').innerHTML = [...'바두리 도사가 봐주는'].map((c, i) => `<b aria-hidden="true" style="--i:${i}">${c}</b>`).join('');
+}
+// 글자가 찍힐 때마다 지팡이를 내리치고 고개를 끄덕인다
+function strike() {
+  play('staff', .95, .27); // 바닥에 닿는 순간(약 0.31초)에 맞춤
+  $('staff').animate([{ transform: 'none' }, { transform: 'translateY(-24px)', offset: .4, easing: 'ease-in' }, { transform: 'translateY(9px)', offset: .6 }, { transform: 'none' }], { duration: 520 });
+  $('back').querySelector('.head').animate([{ transform: 'none' }, { transform: 'translateY(8px)', offset: .55 }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' });
+}
+
+/* 상태와 입력 */
+let r = null, q = null, a = null, goal = 1, view = 'home', mate = null, mres = null, tab = 1, sel = 2, job = 0, day0 = null;
+// 본인 칸은 p='', 상대 칸은 p='p-'
+const read = (p = '') => { const g = i => $(p + i), t = g('time').value, [h, mi] = (t || '12:00').split(':').map(Number); return { y: +g('y').value, m: +g('m').value, d: +g('d').value, h, mi, noTime: !t, unknown: g('unknown').checked, lunar: g('lunar').checked, leap: g('lunar').checked && g('leap').checked, sex: g('male').checked ? 'm' : g('female').checked ? 'f' : '' }; };
+const sync = (p = '') => { $(p + 'leapRow').hidden = !$(p + 'lunar').checked; $(p + 'time').disabled = $(p + 'unknown').checked; $(p + 'err').textContent = ''; };
+const miss = v => !v.sex ? '성별을 골라 주세요.' : !v.y || !v.m || !v.d ? '태어난 해와 달, 날을 모두 골라 주세요.' : v.noTime && !v.unknown ? "태어난 시각을 넣거나 '시간을 몰라요'를 눌러 주세요." : '';
+function fill(v, p = '') {
+  const g = i => $(p + i); for (const k of ['y', 'm', 'd']) g(k).value = v[k] || ''; g('time').value = v.noTime ? '' : pad(v.h) + ':' + pad(v.mi);
+  g('unknown').checked = v.unknown; g(v.lunar ? 'lunar' : 'solar').checked = true; g('leap').checked = v.leap; if (v.sex) g(v.sex === 'm' ? 'male' : 'female').checked = true; sync(p);
+}
+const opt = (a, b, u) => `<option value="">${u}</option>` + Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => a + (b > a ? i : -i)).map(i => `<option value="${i}">${i}${u}</option>`).join('');
+$('y').innerHTML = opt(new Date().getFullYear(), 1930, '년'); $('m').innerHTML = opt(1, 12, '월'); $('d').innerHTML = opt(1, 31, '일');
+$('f').addEventListener('input', () => sync());
+{ // 상대 입력 칸은 본인 칸을 그대로 본떠 만든다
+  const f = $('f').cloneNode(true); f.id = 'p-f';
+  for (const e of f.querySelectorAll('[id]')) e.id = 'p-' + e.id;
+  for (const e of f.querySelectorAll('[name]')) e.name = 'p-' + e.name;
+  f.querySelector('.go').textContent = '궁합 보기';
+  f.insertAdjacentHTML('afterbegin', '<div class="seg" role="radiogroup" aria-label="어떤 사이"><label><input type="radio" name="kind" id="k-love" checked>연인, 부부</label><label><input type="radio" name="kind" id="k-friend">친구</label><label><input type="radio" name="kind" id="k-work">동료, 동업</label></div>');
+  $('mForm').append(f); f.addEventListener('input', () => sync('p-'));
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); const v = read(), no = miss(v), got = no ? { error: no } : S.calc(v);
+  if (got.error) { $('err').textContent = got.error; return; }
+  q = v; r = got;
+  const me = ++job;
+  if (calm.matches) return show();
+  wake();
+  document.body.classList.add('ritual'); scrollTo(0, 0);
+  $('slots').innerHTML = '<div class="slot"></div>'.repeat(4);
+  $('say').textContent = '허허, 어디 한번 보자'; $('skip').focus({ preventScroll: true });
+  await wait(1450); if (me !== job) return; strike(); await wait(650);
+  for (const [p, at, name] of [[r.year, 3, '해'], [r.month, 2, '달'], [r.day, 1, '날'], [r.hour, 0, '시']]) {
+    if (me !== job) return;
+    if (!p) { $('slots').children[at].innerHTML = '<b>?</b>'; continue; }
+    $('say').textContent = `태어난 ${J(name, '은', '는')}`; await spin(p, 1050);
+    if (me !== job) return;
+    $('say').textContent = `${J(ko(p), '이', '')}로구나`; strike(); play('stamp', .9, .44); play('stamp', .75, .58, .92);
+    $('glow').animate([{ opacity: .8 }, { opacity: 0 }], { duration: 480, delay: 300, easing: 'ease-out' });
+    $('slots').children[at].innerHTML = `<b class="stamp" style="animation-delay:.34s">${S.STEMS[p.s]}</b><b class="stamp" style="animation-delay:.48s">${S.BRANCHES[p.b]}</b>`;
+    await wait(780);
+  }
+  $('say').textContent = '옳거니, 다 모였구나'; await wait(800); if (me === job) show();
+});
+$('skip').onclick = () => { job++; if (out) out.gain.value = 0; tween = null; show(); };
+const morph = fn => document.startViewTransition && !calm.matches ? document.startViewTransition(fn) : fn();
+const see = v => { view = v; for (const i of ['home', 'stage', 'app']) $(i).hidden = i !== v; };
+function show() { morph(() => { document.body.classList.remove('ritual'); live = false; see('app'); result(); go(goal); }); }
+const ask = n => { goal = n; morph(() => { see('stage'); scrollTo(0, 0); run(); }); };
+$('goSaju').onclick = () => ask(1); $('goMatch').onclick = () => ask(4); $('again').onclick = () => ask(1);
+$('back1').onclick = () => morph(() => { live = false; see('home'); scrollTo(0, 0); });
+
+/* 내 사주 */
+const cols = () => [['시', r.hour], ['일', r.day], ['월', r.month], ['년', r.year]];
+function result() {
+  const me = r.day.s, m = ME[me], s = r.solar; day0 = null; sel = 2; a = S.analyze(r);
+  $('who').textContent = `양력 ${s.y}년 ${s.m}월 ${s.d}일 ${q.unknown ? '시간 모름' : pad(q.h) + ':' + pad(q.mi)}`;
+  $('title').textContent = `${m[1]}, ${m[0]}`;
+  const tile = (p, st, i) => { const o = st ? p.s : bs(p); return `<button class="t e${o >> 1}" data-k="${i}" style="--i:${i}" aria-pressed="${i === sel}"><b>${st ? S.STEMS[p.s] : S.BRANCHES[p.b]}</b><span>${st ? S.STEMS_KO[p.s] : S.BRANCHES_KO[p.b]} ${EL[o >> 1]}</span></button>`; };
+  $('pil').innerHTML = cols().map(([n, p], i) => `<div><h3>${n}주</h3>${p ? tile(p, 1, i * 2) + tile(p, 0, i * 2 + 1) : '<div class="t none"><b>?</b></div>'.repeat(2)}</div>`).join('');
+  $('pil').classList.add('flip'); tell();
+
+  const c = r.count, hi = a.elPct.indexOf(Math.max(...a.elPct)), none = c.map((n, i) => n ? -1 : i).filter(i => i >= 0);
+  $('elT').textContent = none.length ? `${EL[hi]} 기운이 강하고 ${none.map(i => EL[i]).join(', ')} 기운이 비어 있어요` : `다섯 기운이 모두 있고, ${EL[hi]} 기운이 가장 강해요`;
+  $('elP').textContent = `균형을 잡아 주는 기운은 ${EL[a.yong]}, ${LACK[a.yong]}입니다. ${J(KEEP[a.yong], '이', '가')} 도움이 됩니다. 원 안의 숫자는 겉으로 드러난 글자 수이고, 세기는 태어난 달과 숨은 글자까지 넣어 따졌습니다.`;
+  const P = i => { const a = (i * 72 - 90) * Math.PI / 180; return [200 + 132 * Math.cos(a), 190 + 132 * Math.sin(a)]; };
+  let h = '';
+  for (let i = 0; i < 5; i++) { const [x, y] = P(i), [X, Y] = P((i + 1) % 5); h += `<line class="flow" x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="#f4c430" stroke-width="4"/>`; }
+  for (let i = 0; i < 5; i++) {
+    const [x, y] = P(i), n = c[i], ink = !n ? '#fbeec4' : i === 3 ? '#1c1512' : '#fff';
+    h += `<g class="pop" style="--i:${i}"><circle cx="${x}" cy="${y}" r="${28 + Math.min(n, 5) * 6.5}" fill="${n ? EC[i] : '#1c1512'}"${n ? '' : ' stroke="#fbeec4" stroke-width="2" stroke-dasharray="4 5"'}/><text x="${x}" y="${y + 3}" font-size="${20 + n * 2.5}" font-weight="900" font-family="var(--han)" fill="${ink}">${EH[i]}</text><text x="${x}" y="${y + 20}" font-size="14" font-weight="600" fill="${ink}">${EL[i]} ${n}</text></g>`;
+  }
+  h += `<text x="200" y="188" font-size="19" font-weight="600" fill="#fbeec4">나는 ${EN[me >> 1]}</text><text x="200" y="211" font-size="14" fill="#fbeec4">점선은 살리는 방향</text>`;
+  $('wheel').innerHTML = h; $('wheel').setAttribute('aria-label', '오행 개수: ' + c.map((n, i) => EL[i] + ' ' + n).join(', '));
+  $('wheel').classList.remove('on'); eye.unobserve($('wheel')); eye.observe($('wheel'));
+
+  $('chT').textContent = `${J(m[0], '으로', '로')} 태어난 사람`;
+  $('ch').innerHTML = [['타고난 힘', m[2]], ['조심할 점', m[3]], ['어울리는 자리', m[4]]].map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join('');
+  const L = Reading.build(r, a, q.sex);
+  $('first').textContent = Reading.FIRST[a.level];
+  $('chips').innerHTML = L.map(x => `<button data-to="${x.id}">${x.id === 'yong' ? '용신' : x.t}</button>`).join('');
+  $('longs').innerHTML = L.map(x => `<section class="long" id="${x.id}"><h3>${x.t}</h3>${x.ps.map(p => `<p>${p}</p>`).join('')}<small><b>근거</b> ${x.why}</small></section>`).join('');
+  $('how').textContent = `사주는 전통 이론에 따른 해석이라 과학으로 증명된 예측은 아니에요. 재미와 참고로 봐 주세요. 신강과 신약, 용신은 보는 사람과 유파에 따라 달라질 수 있어요. 해는 입춘에, 달은 절기에 바뀌는 것으로 계산하고, 시간은 서울의 해 위치에 맞춰 약 30분 보정하며, 보정한 시각으로 밤 11시부터 다음 날로 봅니다.${q.unknown ? ' 태어난 시간을 몰라 여섯 글자로만 풀었습니다.' : ''}`;
+  $('luck').innerHTML = $('yrs').innerHTML = ''; mate = mres = null; $('mAsk').hidden = false; $('mOut').hidden = true;
+}
+const eye = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('on')), { threshold: .3 });
+function tell() {
+  const st = sel % 2 === 0, [n, p] = cols()[sel >> 1], o = st ? p.s : bs(p), g = S.god(r.day.s, o).name;
+  const where = { 년: '집안과 어린 시절', 월: '사회와 직업', 일: st ? '나 자신' : '배우자와 가까운 사람', 시: '자녀와 노년' }[n], [mean, words] = GOD[g][0].split('. ');
+  $('tell').innerHTML = `<strong>${n}주의 ${st ? '천간 ' + J(S.STEMS_KO[p.s], '은', '는') : '지지 ' + J(S.BRANCHES_KO[p.b], '은', '는')}</strong> ${J(where, '을', '를')} 뜻하는 자리입니다. ${n === '일' && st ? '사주는 이 글자를 중심으로 읽습니다. 다른 글자도 눌러 보세요.' : `나에게는 ${g}, ${mean}입니다. ${J(words, '을', '를')} 뜻해요.`}`;
+}
+$('pil').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; sel = +b.dataset.k; for (const t of $('pil').querySelectorAll('[data-k]')) t.setAttribute('aria-pressed', t === b); tell(); };
+
+$('chips').onclick = e => { const b = e.target.closest('[data-to]'); if (b) $(b.dataset.to).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); };
+
+/* 오늘 */
+const local = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+function today(dir = 1) {
+  const n = local(); day0 ??= n;
+  const now = +day0 === +n, p = S.dayPillar(day0.getFullYear(), day0.getMonth() + 1, day0.getDate()), me = r.day.s, g = S.god(me, p.s), t = GOD[g.name];
+  $('date').textContent = day0.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+  $('now').style.visibility = now ? 'hidden' : 'visible';
+  const toMe = g.r > 2, verb = ['나란히 섬', '내가 살림', '내가 다스림', '나를 다스림', '나를 살림'][g.r];
+  const disc = (s, l, x) => `<circle cx="${x}" cy="88" r="74" fill="var(--e${s >> 1})"/><text x="${x}" y="116" font-size="80" font-weight="900" font-family="var(--han)" fill="${s >> 1 === 3 ? '#1c1512' : '#fff'}">${S.STEMS[s]}</text><text x="${x}" y="192" font-size="18" font-weight="600">${l}</text>`;
+  $('rel').innerHTML = disc(me, '나, ' + ME[me][0], 80) + disc(p.s, ko(p) + '일', 360) + `<text x="220" y="70" font-size="18" font-weight="600">${verb}</text>`
+    + (g.r ? `<path d="${toMe ? 'M272 98H172' : 'M168 98H268'}" stroke="#1c1512" stroke-width="7" class="flow"/><path d="${toMe ? 'M178 86 165 98l13 12' : 'm262 86 13 12-13 12'}" fill="none" stroke="#1c1512" stroke-width="5"/>` : '<path d="M170 92H270M170 106H270" stroke="#1c1512" stroke-width="5"/>');
+  $('rel').setAttribute('aria-label', `나 ${ME[me][0]}, ${ko(p)}일: ${verb}`);
+  $('dT').textContent = t[1]; $('dP').textContent = `${t[2]} ${now ? '오늘' : '이날'}의 십성은 ${g.name}입니다.`;
+  $('dL').innerHTML = ['일', '돈', '사람'].map((k, i) => `<div><h3>${k}</h3><p>${t[3 + i]}</p></div>`).join('');
+  const x = r.day.b, y = p.b, X = S.BRANCHES_KO[x], w = `내 일지 ${J(X, '과', '와')} ${now ? '오늘' : '이날'}의 ${S.BRANCHES_KO[y]}`;
+  const [bt, bp] = x === y ? ['거울을 보는 날', `${J(w, '이', '가')} 같은 글자입니다. 내 습관이 도드라지니 하던 대로가 맞는지 한 번 살펴보세요.`]
+    : (x + 6) % 12 === y ? ['자리가 흔들리는 충의 날', `${J(w, '은', '는')} 마주 보고 부딪히는 짝입니다. 이동과 변경이 생기기 쉬우니 일정에 여유를 두세요.`]
+    : (x + y) % 12 === 1 ? ['손을 맞잡는 합의 날', `${J(w, '은', '는')} 서로 끌어당기는 짝입니다. 부탁과 화해, 약속을 잡기 좋습니다.`]
+    : x % 4 === y % 4 ? ['뜻이 모이는 삼합의 날', `${J(w, '은', '는')} 같은 목표로 모이는 사이입니다. 여럿이 함께하는 일에 힘이 붙습니다.`]
+    : ['잔잔하게 흐르는 날', `${J(w, '은', '는')} 충이나 합으로 엮이지 않습니다. 평소 하던 일을 이어 가기 좋습니다.`];
+  $('bT').textContent = bt; $('bP').textContent = bp;
+  const box = $('dayBox'); box.className = ''; void box.offsetWidth; box.style.setProperty('--dir', dir); box.className = 'slide';
+}
+const step = n => { day0 = n ? new Date(day0.getFullYear(), day0.getMonth(), day0.getDate() + n) : null; today(n || 1); };
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('now').onclick = () => step(0);
+
+/* 대운 */
+function luck() {
+  if ($('luck').innerHTML) return;
+  const Y = new Date().getFullYear(), me = r.day.s; let cur = -1;
+  r.luck.forEach((l, i) => { if (Y >= l.year && Y < l.year + 10) cur = i; });
+  $('lT').textContent = cur >= 0 ? `지금은 ${GOD[S.god(me, r.luck[cur].s).name][6]}` : `첫 대운은 ${r.luck[0].year}년에 시작해요`;
+  if (Y >= r.luck[7].year + 10) $('lT').textContent = '여덟 번의 큰 계절';
+  const list = (box, out, items, c, head, say) => {
+    const F = items.map(l => Reading.flow(r, a, l, box === 'luck'));
+    $(box).innerHTML = items.map((l, i) => `<button data-i="${i}"><em>${head(l)}</em><span class="t e${l.s >> 1}"><b>${S.STEMS[l.s]}</b><b>${S.BRANCHES[l.b]}</b></span><i>${F[i].wind}</i></button>`).join('');
+    const pick = i => { const l = items[i], g = GOD[S.god(me, l.s).name]; [...$(box).children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $(out).innerHTML = `<div class="slide"><h3>${say(l)}, ${g[6]}</h3><p>${g[7]}</p>${F[i].ps.map(p => `<p>${p}</p>`).join('')}</div>`; };
+    $(box).onclick = e => { const b = e.target.closest('[data-i]'); if (b) pick(+b.dataset.i); };
+    pick(c); const b = $(box).children[c]; $(box).scrollLeft = b.offsetLeft - ($(box).clientWidth - b.offsetWidth) / 2;
+  };
+  list('luck', 'lS', r.luck, Math.max(0, cur), l => `${l.age}세${l === r.luck[cur] ? ', 지금' : ''}`, l => `${l.year}년부터 ${ko(l)} 대운`);
+  list('yrs', 'yS', Array.from({ length: 7 }, (_, i) => ({ year: Y - 1 + i, ...S.yearPillar(Y - 1 + i) })), 1, l => l.year + ({ [Y - 1]: ' 작년', [Y]: ' 올해', [Y + 1]: ' 내년' }[l.year] || ''), l => `${l.year}년 ${ko(l)}년`);
+}
+
+/* 궁합 */
+const KNOT = 'C176 128 196 104 218 88 246 62 262 40 244 32 226 26 218 62 219 88 220 62 212 26 194 32 176 40 194 64 220 88 244 106 264 128';
+function match(v) {
+  const no = miss(v), br = no ? { error: no } : S.calc(v); if (br.error) { $('p-err').textContent = br.error; return false; }
+  const kind = ['love', 'friend', 'work'].find(k => $('k-' + k).checked), t = new Date(), A = { r, a, n: '본인', sex: q.sex }, B = { r: br, a: S.analyze(br), n: '상대', sex: v.sex };
+  mate = v; mres = Reading.Match.build(A, B, kind, t.getFullYear() + (t.getMonth() > 9 ? 1 : 0)); Object.assign(mres, { A: r.day.s, B: br.day.s, kind });
+  $('mWho').textContent = { love: '연인, 부부 궁합', friend: '친구 궁합', work: '동료, 동업 궁합' }[kind];
+  const disc = (s, l, x, c) => `<g class="meet ${c}"><circle cx="${x}" cy="84" r="70" fill="var(--e${s >> 1})"/><text x="${x}" y="111" font-size="76" font-weight="900" font-family="var(--han)" fill="${s >> 1 === 3 ? '#1c1512' : '#fff'}">${S.STEMS[s]}</text><text x="${x}" y="184" font-size="18" font-weight="600">${l}, ${ME[s][0]}</text></g>`;
+  $('thread').innerHTML = disc(mres.A, '본인', 84, '') + disc(mres.B, '상대', 356, 'b') + `<path class="string" pathLength="1" d="M148 96${KNOT} 292 96" fill="none" stroke="#c3271b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $('thread').setAttribute('aria-label', `본인 ${ME[mres.A][0]}, 상대 ${ME[mres.B][0]}. 붉은 실로 이은 그림`);
+  $('mBars').innerHTML = mres.parts.map(([k, n], i) => `<div style="--i:${i}"><span>${k}</span><i style="--v:${n}"></i><b>${n}</b></div>`).join('');
+  $('mSay').textContent = mres.say;
+  $('mChips').innerHTML = mres.list.map(x => `<button data-to="${x.id}">${x.t}</button>`).join('');
+  $('mList').innerHTML = mres.list.map(x => `<section class="long" id="${x.id}"><h3>${x.t}</h3>${x.ps.map(p => `<p>${p}</p>`).join('')}<small><b>근거</b> ${x.why}</small></section>`).join('');
+  $('mAsk').hidden = true; $('mOut').hidden = false; scrollTo(0, 0);
+  const at = performance.now(), n = mres.score, put = v => { $('score').innerHTML = `${v}<small>점</small>`; };
+  put(calm.matches ? n : 0);
+  if (!calm.matches) requestAnimationFrame(function tick(t) { const x = Math.max(0, Math.min(1, (t - at - 900) / 1100)); put(Math.round(n * (1 - (1 - x) ** 3))); if (x < 1) requestAnimationFrame(tick); });
+  return true;
+}
+$('p-f').addEventListener('submit', async e => { e.preventDefault(); if (match(read('p-'))) { await wake(); play('stamp', .8, 1.7); } });
+$('mAgain').onclick = () => { $('mAsk').hidden = false; $('mOut').hidden = true; scrollTo(0, 0); };
+$('mChips').onclick = $('chips').onclick;
+
+/* 결과 이미지. 생년월일과 여덟 글자는 넣지 않는다(여덟 글자로 생일을 거꾸로 알아낼 수 있어서) */
+const CW = 1080, CH = 1350, HEX = ['#17685c', '#c3271b', '#a35f05', '#fffaf0', '#1c1512'];
+async function draw(kind, full) {
+  const duo = kind === 'match', c = document.createElement('canvas'), x = c.getContext('2d'); c.width = CW; c.height = CH;
+  const list = full ? duo ? mres.list : Reading.build(r, a, q.sex).filter(v => v.id !== 'geulja') : []; // 글자끼리의 작용에는 여덟 글자가 드러난다
+  const H = n => `800 ${n}px Hahmlet, "Apple SD Gothic Neo", sans-serif`, B = n => `500 ${n}px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif`, N = n => `900 ${n}px "Noto Serif KR", serif`;
+  const say = duo ? mres.say : Reading.FIRST[a.level], me = r.day.s, all = '재미와참고로세요.바두리도사가봐주는사주궁합점본인상대마음생활채움집안회목화토금수0123456789%,.' + say + ME[me].join('') + list.map(v => v.t + v.ps.join('')).join('');
+  await Promise.all([[H(60), all], [B(36), all], [N(100), S.STEMS.join('')]].map(([f, t]) => document.fonts.load(f, t).catch(() => {})));
+  const text = (t, X, Y, f, col, al = 'left') => { x.font = f; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); };
+  const wrap = (t, X, Y, W, lh, f, col) => { x.font = f; let l = ''; for (const w of t.split(' ')) { const n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > W) { text(l, X, Y, f, col); Y += lh; l = w; } else l = n; } text(l, X, Y, f, col); return Y + lh; };
+  const disc = (s, X, Y, R) => { x.fillStyle = HEX[s >> 1]; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); text(S.STEMS[s], X, Y + R * .4, N(R * 1.12), s >> 1 === 3 ? '#1c1512' : '#fff', 'center'); };
+  const bars = (rows, Y) => rows.forEach(([k, v], i) => { const y = Y + i * 58; text(k, 80, y + 31, B(34), '#1c1512'); x.fillStyle = '#ffe48a'; x.fillRect(190, y, 690, 38); x.fillStyle = '#c3271b'; x.fillRect(190, y, 6.9 * v, 38); text(v + (duo ? '' : '%'), 1000, y + 31, B(34), '#1c1512', 'right'); });
+  // 긴 풀이는 줄을 먼저 나눠 높이를 잰다. 휴대폰이 그릴 수 있는 크기를 넘으면 전체를 줄인다
+  const rows = []; let end = CH + 20;
+  for (const v of list) {
+    end += 92; rows.push([v.t, end, H(50), '#c3271b']); end += 14;
+    for (const p of v.ps) { x.font = B(37); let l = ''; const put = () => { end += 60; rows.push([l, end, B(37), '#1c1512']); }; for (const w of p.split(' ')) { const n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > 920) { put(); l = w; } else l = n; } put(); end += 20; }
+  }
+  const tall = full ? end + 130 : CH, k = Math.min(1, Math.sqrt(16e6 / (CW * tall))); c.width = Math.floor(CW * k); c.height = Math.floor(tall * k); x.scale(k, k);
+  if (full) { x.fillStyle = '#ffe48a'; x.fillRect(0, CH, CW, tall - CH); for (const [t, y, f, col] of rows) text(t, 80, y, f, col); text('재미와 참고로 봐 주세요. 바두리 도사', 80, end + 70, B(30), '#5d4a14'); }
+  x.fillStyle = '#f4c430'; x.fillRect(0, 0, CW, CH);
+  text('바두리 도사가 봐주는', 80, 116, H(44), '#1c1512'); text(duo ? '궁합' : '사주', 80, 204, H(84), '#c3271b');
+  if (duo) {
+    disc(mres.A, 230, 400, 135); disc(mres.B, 850, 400, 135); text('본인', 230, 590, B(38), '#1c1512', 'center'); text('상대', 850, 590, B(38), '#1c1512', 'center');
+    x.save(); x.translate(100, 230); x.scale(2, 2); x.strokeStyle = '#c3271b'; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(`M130 96${KNOT} 310 96`)); x.restore();
+    text(mres.score + '점', 540, 680, H(120), '#1c1512', 'center'); bars(mres.parts, 742);
+  } else {
+    disc(me, 860, 230, 150); const y = wrap(ME[me][1] + ',', 80, 330, 600, 76, H(62), '#1c1512'); text(ME[me][0], 80, y, H(62), '#1c1512');
+    wrap(ME[me][2], 80, 560, 920, 56, B(38), '#1c1512'); bars(a.elPct.map((v, i) => [EL[i], Math.round(v)]), 742);
+  }
+  x.fillStyle = '#1c1512'; x.fillRect(0, 1060, CW, 290);
+  const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-132 -440 264 306" width="528" height="612">${face + beard}</svg>`);
+  try { await im.decode(); x.drawImage(im, 60, CH - 325, 280, 325); } catch {}
+  wrap(say, 390, 1170, 620, 70, H(50), '#ffe48a'); text(duo ? '바두리 도사 궁합' : '바두리 도사 사주', 390, 1310, B(30), '#e9d9a2');
+  return new Promise(ok => c.toBlob(b => ok({ blob: b, url: c.toDataURL('image/png') }), 'image/png'));
+}
+let shot = null, saver = null;
+window.claude?.use?.('downloads')?.then(d => { saver = d; if ($('pic').open) $('picSave').hidden = !d; }, () => {});
+let kindNow = '';
+async function snap() {
+  const kind = kindNow, full = $('full1').checked, o = await draw(kind, full); if (kind !== kindNow || full !== $('full1').checked) return;
+  shot = new File([o.blob], `바두리도사_${kind === 'match' ? '궁합' : '사주'}${full ? '_전체' : ''}.png`, { type: 'image/png' });
+  $('picImg').src = o.url; $('picBox').scrollTop = 0; let can = false; try { can = !window.claude && !!navigator.canShare?.({ files: [shot] }); } catch {}
+  $('picSend').hidden = !can; $('picSave').hidden = !!window.claude && !saver;
+  $('picMsg').textContent = (can ? '보내기를 누르고 카카오톡을 고르세요.' : '이미지를 저장한 뒤 카카오톡 대화방에 올려 주세요.') + (full ? ' 글이 흐리면 카카오톡에서 원본 화질로 보내세요.' : '') + ' 생년월일은 들어가지 않아요.';
+}
+async function picture(kind) {
+  const b = $(kind === 'match' ? 'pic2' : 'pic1'), t = b.textContent; b.disabled = true; b.textContent = '그리는 중'; kindNow = kind;
+  try { await snap(); $('pic').showModal(); } finally { b.disabled = false; b.textContent = t; }
+}
+$('full1').onchange = $('full0').onchange = snap;
+$('pic1').onclick = () => picture('saju'); $('pic2').onclick = () => picture('match');
+$('picClose').onclick = () => $('pic').close();
+$('picSend').onclick = async () => { try { await navigator.share({ files: [shot] }); } catch (e) { if (e.name !== 'AbortError') $('picMsg').textContent = '이 브라우저에서는 바로 보낼 수 없어요. 이미지를 저장한 뒤 카카오톡에 올려 주세요.'; } };
+$('picSave').onclick = async () => {
+  try {
+    if (saver) await saver.save({ filename: shot.name, data: shot });
+    else { const l = document.createElement('a'), u = URL.createObjectURL(shot); l.href = u; l.download = shot.name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  } catch { $('picMsg').textContent = '저장하지 못했어요. 이미지를 길게 누르거나 오른쪽 클릭해서 저장해 주세요.'; }
+};
+
+function go(n) {
+  tab = n; for (const i of [1, 2, 3, 4]) { $('v' + i).hidden = i !== n; $('t' + i).setAttribute('aria-selected', i === n); }
+  document.querySelector('nav .in').style.setProperty('--at', n - 1); scrollTo(0, 0);
+  if (n === 2) today(); if (n === 3) luck();
+}
+for (const i of [1, 2, 3, 4]) $('t' + i).onclick = () => go(i);
+
+/* 시작: 새 버전이 떠서 새로고침되면 보던 화면으로 돌아간다 */
+function boot(d) {
+  try { localStorage.removeItem('saju-form'); } catch {} // 예전 판이 저장해 둔 생년월일을 지운다
+  if (d?.q) fill(d.q); if (d?.p) fill(d.p, 'p-'); if (d?.kind) $('k-' + d.kind).checked = true;
+  if (d?.view === 'app') { q = d.done; r = S.calc(q); see('app'); result(); if (d.mate) match(d.mate); go(d.tab); } else if (d?.view === 'stage') { goal = d.goal; see('stage'); run(); }
+}
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ q: read(), p: read('p-'), done: q, view, tab, goal, mate, kind: mres?.kind }));
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
