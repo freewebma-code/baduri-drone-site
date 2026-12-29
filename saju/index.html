@@ -16,8 +16,7 @@
 --e0:#17685c;--e1:#c3271b;--e2:#a35f05;--e3:#fffaf0;--e4:#1c1512;
 --han:"Noto Serif KR","Apple SD Gothic Neo",serif;--head:Hahmlet,"Apple SD Gothic Neo",serif;--out:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);color-scheme:light;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100svh;background:var(--paper);color:var(--ink);color-scheme:light;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}
 h1,h2{font-family:var(--head);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
 h1{font-size:34px}h2{font-size:26px}
@@ -109,7 +108,7 @@ dialog .line{border-color:#fbeec4;height:48px;margin-top:8px;font-size:16px}
 dialog :focus-visible{outline-color:var(--paper)}
 
 /* 첫 화면과 원반 */
-#stage{display:flow-root;min-height:100%;overflow:clip;position:relative}
+#stage{display:flow-root;min-height:calc(100svh - 64px - env(safe-area-inset-bottom,0px));overflow:clip;position:relative}
 #dial{display:block;width:min(520px,122vw);position:relative;left:50%;transform:translate(-50%,-47%);margin-bottom:max(-226px,-53vw);transition:transform 1s var(--out);user-select:none}
 #dial text{font-family:var(--han);font-weight:900;text-anchor:middle}
 .ritual{--w:min(400px,84vw,31vh)}
@@ -192,7 +191,8 @@ small{font-size:13.5px;line-height:1.5;color:var(--soft);display:block}
 #skip{height:48px;padding:0 20px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
 /* 결과 */
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))} /* 아래 메뉴는 모든 화면에 늘 떠 있다 */
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))} /* 아래 메뉴는 모든 화면에 늘 떠 있다. body에 height를 주면 이 여백이 스크롤 길이에서 빠진다 */
+#app{padding-bottom:44px} /* 끝까지 내렸을 때 마지막 줄이 소리 버튼보다 위에 온다 */
 .band{padding-block:36px}
 .band,.top{overflow-x:clip}
 .dark{background:var(--ink);color:#fbeec4}.red{background:var(--red);color:#fff3d6}
