@@ -346,6 +346,7 @@ nav button[aria-selected=true]{color:var(--ink)}
       <div class="day"><button id="prev" aria-label="전날"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3 6 10l7 7"/></svg></button><time id="date"></time><button id="next" aria-label="다음 날"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="m7 3 7 7-7 7"/></svg></button></div>
       <button id="now">오늘로 돌아가기</button>
       <div id="dayBox"><svg id="rel" viewBox="0 0 440 210" role="img"></svg><div class="talk"><svg id="bust" class="dosa" viewBox="-132 -440 264 306" role="img" aria-label="바두리 도사"></svg><div class="bub"><h1 id="dT"></h1></div></div><p id="dP" class="gap"></p></div>
+      <button class="go gap2" id="pic3">이미지로 저장하고 보내기</button>
     </div></div>
     <div class="band red"><div class="in list" id="dL"></div></div>
     <div class="band dark"><div class="in"><h2 id="bT"></h2><p id="bP" class="gap"></p></div></div>
@@ -355,6 +356,7 @@ nav button[aria-selected=true]{color:var(--ink)}
     <div class="top"><div class="in">
       <h1 id="lT"></h1><p class="gap">대운은 10년마다 바뀌는 큰 계절이에요. 순풍은 나를 살리는 기운이, 맞바람은 버거운 기운이 드는 때예요.</p>
       <div class="years" id="luck"></div><div class="say" id="lS" aria-live="polite"></div>
+      <button class="go gap2" id="pic4">이미지로 저장하고 보내기</button>
     </div></div>
     <div class="band pale"><div class="in">
       <h2>해마다 부는 바람</h2>
@@ -720,11 +722,25 @@ $('mChips').onclick = $('chips').onclick;
 
 /* 결과 이미지. 생년월일과 여덟 글자는 넣지 않는다(여덟 글자로 생일을 거꾸로 알아낼 수 있어서) */
 const CW = 1080, CH = 1350, HEX = ['#17685c', '#c3271b', '#a35f05', '#fffaf0', '#1c1512'];
+// 오늘 운세와 대운 이미지에 담을 말. 나이, 대운이 바뀌는 해, 내 지지는 생일을 짐작하게 하므로 뺀다
+const veil = p => p.replace(/의 자리와 [충합]이 되어/, ' 쪽에서').replace('의 자리를 다듬는 형이 있어,', ' 쪽에서는');
+function dayCard() {
+  const p = S.dayPillar(day0.getFullYear(), day0.getMonth() + 1, day0.getDate()), g = S.god(r.day.s, p.s), t = GOD[g.name], now = +day0 === +local();
+  return { t: now ? '오늘 운세' : '하루 운세', foot: '바두리 도사 하루 운세', say: '하루를 알고 나서면 발걸음이 가볍느니라.', p, g, head: t[1], sub: t[2], date: $('date').textContent,
+    rows: [['일', t[3]], ['돈', t[4]], ['사람', t[5]], ['움직임', $('bP').textContent.split('. ').slice(1).join('. ')]], list: [] };
+}
+function luckCard() {
+  const Y = new Date().getFullYear(), me = r.day.s; let cur = -1; r.luck.forEach((l, i) => { if (Y >= l.year) cur = i; });
+  const sec = (t, l) => { const g = GOD[S.god(me, l.s).name]; return { t: `${t}, ${g[6]}`, ps: [g[7], ...Reading.flow(r, a, l, true).ps.map(veil)] }; }, l = r.luck[Math.max(0, cur)], g = GOD[S.god(me, l.s).name], next = cur >= 0 && r.luck[cur + 1], past = Y >= r.luck[7].year + 10;
+  const years = Array.from({ length: 7 }, (_, i) => { const p = S.yearPillar(Y - 1 + i); return { y: Y - 1 + i, p, f: Reading.flow(r, a, p, false) }; });
+  return { t: '대운', foot: '바두리 도사 대운', say: ['바람이 맞설 때는 돛을 낮추거라.', '물이 잔잔할 때 부지런히 노를 젓거라.', '바람이 등을 미는구나. 돛을 펴거라.'][past ? years[1].f.k : Reading.flow(r, a, l, true).k], head: past ? '여덟 번의 큰 계절을 지나' : `${cur < 0 ? '첫 10년은' : '지금은'} ${g[6]}`, sub: past ? '큰 계절을 모두 지나왔으니, 이제는 해마다 부는 바람을 살펴보세요.' : g[7], years,
+    list: [...(past ? [] : [sec(cur < 0 ? '첫 번째 10년' : '지금의 10년', l)]), ...(next ? [sec('다음 10년', next)] : []), ...years.slice(1).map(v => { const w = GOD[S.god(me, v.p.s).name]; return { t: `${v.y}년 ${v.f.wind}, ${w[6]}`, ps: [w[7], ...v.f.ps.map(veil)] }; })] };
+}
 async function draw(kind, full) {
-  const duo = kind === 'match', c = document.createElement('canvas'), x = c.getContext('2d'); c.width = CW; c.height = CH;
-  const list = full ? duo ? mres.list : Reading.build(r, a, q.sex).filter(v => v.id !== 'geulja') : []; // 글자끼리의 작용에는 여덟 글자가 드러난다
+  const card = kind === 'day' ? dayCard() : kind === 'luck' ? luckCard() : null, duo = kind === 'match', c = document.createElement('canvas'), x = c.getContext('2d'); c.width = CW; c.height = CH;
+  const list = full ? card ? card.list : duo ? mres.list : Reading.build(r, a, q.sex).filter(v => v.id !== 'geulja') : []; // 글자끼리의 작용에는 여덟 글자가 드러난다
   const H = n => `800 ${n}px Hahmlet, "Apple SD Gothic Neo", sans-serif`, B = n => `500 ${n}px "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif`, N = n => `900 ${n}px "Noto Serif KR", serif`;
-  const say = duo ? mres.say : Reading.FIRST[a.level], me = r.day.s, all = '재미와참고로세요.바두리도사가봐주는사주궁합점본인상대마음생활채움집안회목화토금수0123456789%,.' + say + ME[me].join('') + list.map(v => v.t + v.ps.join('')).join('');
+  const say = card ? card.say : duo ? mres.say : Reading.FIRST[a.level], me = r.day.s, all = '재미와참고로세요.바두리도사가봐주는사주궁합점본인상대마음생활채움집안회목화토금수0123456789%,.' + say + ME[me].join('') + (card ? card.t + card.head + card.sub + '년월일요순풍맞바람고른나살림을다스나란히섬내가이' + (card.date || '') + (card.rows || []).flat().join('') : '') + list.map(v => v.t + v.ps.join('')).join('');
   await Promise.all([[H(60), all], [B(36), all], [N(100), S.STEMS.join('')]].map(([f, t]) => document.fonts.load(f, t).catch(() => {})));
   const text = (t, X, Y, f, col, al = 'left') => { x.font = f; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); };
   const wrap = (t, X, Y, W, lh, f, col) => { x.font = f; let l = ''; for (const w of t.split(' ')) { const n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > W) { text(l, X, Y, f, col); Y += lh; l = w; } else l = n; } text(l, X, Y, f, col); return Y + lh; };
@@ -739,8 +755,19 @@ async function draw(kind, full) {
   const tall = full ? end + 130 : CH, k = Math.min(1, Math.sqrt(16e6 / (CW * tall))); c.width = Math.floor(CW * k); c.height = Math.floor(tall * k); x.scale(k, k);
   if (full) { x.fillStyle = '#ffe48a'; x.fillRect(0, CH, CW, tall - CH); for (const [t, y, f, col] of rows) text(t, 80, y, f, col); text('재미와 참고로 봐 주세요. 바두리 도사', 80, end + 70, B(30), '#5d4a14'); }
   x.fillStyle = '#f4c430'; x.fillRect(0, 0, CW, CH);
-  text('바두리 도사가 봐주는', 80, 116, H(44), '#1c1512'); text(duo ? '궁합' : '사주', 80, 204, H(84), '#c3271b');
-  if (duo) {
+  text('바두리 도사가 봐주는', 80, 116, H(44), '#1c1512'); text(card ? card.t : duo ? '궁합' : '사주', 80, 204, H(84), '#c3271b');
+  if (kind === 'day') {
+    const { p, g } = card, to = g.r > 2; text(card.date, 1000, 116, B(34), '#4c3a10', 'right');
+    disc(me, 210, 370, 110); disc(p.s, 870, 370, 110); text('나, ' + ME[me][0], 210, 530, B(34), '#1c1512', 'center'); text(card.t.startsWith('오늘') ? '오늘의 기운' : '그날의 기운', 870, 530, B(34), '#1c1512', 'center');
+    text(['나란히 섬', '내가 살림', '내가 다스림', '나를 다스림', '나를 살림'][g.r], 540, 340, B(36), '#1c1512', 'center');
+    x.strokeStyle = '#1c1512'; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(g.r ? to ? 'M700 385H380M408 357 380 385l28 28' : 'M380 385H700M672 357l28 28-28 28' : 'M380 375H700M380 400H700'));
+    text(card.head, 80, 628, H(58), '#1c1512'); text(card.sub, 80, 688, B(38), '#1c1512');
+    let y = 766; for (const [k, v] of card.rows) { text(k, 80, y, H(36), '#c3271b'); y = wrap(v, 230, y, 780, 50, B(36), '#1c1512') + 14; }
+  } else if (kind === 'luck') {
+    const y = wrap(card.head, 80, 330, 920, 78, H(66), '#1c1512'); wrap(card.sub, 80, y + 4, 920, 58, B(40), '#1c1512');
+    text('해마다 부는 바람', 80, 690, H(44), '#1c1512');
+    card.years.forEach((v, i) => { const X = 80 + i * 132, h = [90, 150, 210][v.f.k]; x.fillStyle = '#ffe48a'; x.fillRect(X, 730, 120, 210); x.fillStyle = ['#c3271b', '#a35f05', '#17685c'][v.f.k]; x.fillRect(X, 940 - h, 120, h); text(v.f.wind.replace(' 바람', ''), X + 60, 922, B(30), '#fff', 'center'); text(v.y, X + 60, 988, B(34), '#1c1512', 'center'); });
+  } else if (duo) {
     disc(mres.A, 230, 400, 135); disc(mres.B, 850, 400, 135); text('본인', 230, 590, B(38), '#1c1512', 'center'); text('상대', 850, 590, B(38), '#1c1512', 'center');
     x.save(); x.translate(100, 230); x.scale(2, 2); x.strokeStyle = '#c3271b'; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D(`M130 96${KNOT} 310 96`)); x.restore();
     text(mres.score + '점', 540, 680, H(120), '#1c1512', 'center'); bars(mres.parts, 742);
@@ -751,25 +778,26 @@ async function draw(kind, full) {
   x.fillStyle = '#1c1512'; x.fillRect(0, 1060, CW, 290);
   const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-132 -440 264 306" width="528" height="612">${face + beard}</svg>`);
   try { await im.decode(); x.drawImage(im, 60, CH - 325, 280, 325); } catch {}
-  wrap(say, 390, 1170, 620, 70, H(50), '#ffe48a'); text(duo ? '바두리 도사 궁합' : '바두리 도사 사주', 390, 1310, B(30), '#e9d9a2');
+  wrap(say, 390, 1170, 620, 70, H(50), '#ffe48a'); text(card ? card.foot : duo ? '바두리 도사 궁합' : '바두리 도사 사주', 390, 1310, B(30), '#e9d9a2');
   return new Promise(ok => c.toBlob(b => ok({ blob: b, url: c.toDataURL('image/png') }), 'image/png'));
 }
 let shot = null, saver = null;
 window.claude?.use?.('downloads')?.then(d => { saver = d; if ($('pic').open) $('picSave').hidden = !d; }, () => {});
 let kindNow = '';
 async function snap() {
-  const kind = kindNow, full = $('full1').checked, o = await draw(kind, full); if (kind !== kindNow || full !== $('full1').checked) return;
-  shot = new File([o.blob], `바두리도사_${kind === 'match' ? '궁합' : '사주'}${full ? '_전체' : ''}.png`, { type: 'image/png' });
+  const kind = kindNow, pick = () => kindNow !== 'day' && $('full1').checked, full = pick(), o = await draw(kind, full); if (kind !== kindNow || full !== pick()) return;
+  shot = new File([o.blob], `바두리도사_${{ saju: '사주', day: '하루운세', luck: '대운', match: '궁합' }[kind]}${full ? '_전체' : ''}.png`, { type: 'image/png' });
   $('picImg').src = o.url; $('picBox').scrollTop = 0; let can = false; try { can = !window.claude && !!navigator.canShare?.({ files: [shot] }); } catch {}
   $('picSend').hidden = !can; $('picSave').hidden = !!window.claude && !saver;
   $('picMsg').textContent = (can ? '보내기를 누르고 카카오톡을 고르세요.' : '이미지를 저장한 뒤 카카오톡 대화방에 올려 주세요.') + (full ? ' 글이 흐리면 카카오톡에서 원본 화질로 보내세요.' : '') + ' 생년월일은 들어가지 않아요.';
 }
 async function picture(kind) {
-  const b = $(kind === 'match' ? 'pic2' : 'pic1'), t = b.textContent; b.disabled = true; b.textContent = '그리는 중'; kindNow = kind;
+  $('pic').querySelector('.seg').hidden = kind === 'day'; // 하루 운세는 한 장에 다 들어간다
+  const b = $({ saju: 'pic1', match: 'pic2', day: 'pic3', luck: 'pic4' }[kind]), t = b.textContent; b.disabled = true; b.textContent = '그리는 중'; kindNow = kind;
   try { await snap(); $('pic').showModal(); cue(() => play('paper', .6)); once('v7', .4); } finally { b.disabled = false; b.textContent = t; }
 }
 $('full1').onchange = $('full0').onchange = snap;
-$('pic1').onclick = () => picture('saju'); $('pic2').onclick = () => picture('match');
+$('pic1').onclick = () => picture('saju'); $('pic2').onclick = () => picture('match'); $('pic3').onclick = () => picture('day'); $('pic4').onclick = () => picture('luck');
 $('picClose').onclick = () => $('pic').close();
 $('picSend').onclick = async () => { try { await navigator.share({ files: [shot] }); } catch (e) { if (e.name !== 'AbortError') $('picMsg').textContent = '이 브라우저에서는 바로 보낼 수 없어요. 이미지를 저장한 뒤 카카오톡에 올려 주세요.'; } };
 $('picSave').onclick = async () => {
