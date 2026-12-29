@@ -11,12 +11,13 @@
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
 const LOTTO = 'lotto.' + MAIN;
+const DRONE = 'drone.' + MAIN;
 
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     // 옛 방식 주소(http://)로 들어오면 안전한 주소(https://)로 보냅니다.
-    if (u.protocol === 'http:' && (u.hostname === MAIN || u.hostname === LOTTO)) {
+    if (u.protocol === 'http:' && (u.hostname === MAIN || u.hostname === LOTTO || u.hostname === DRONE)) {
       u.protocol = 'https:'; u.port = '';
       return Response.redirect(u.toString(), 301);
     }
@@ -27,6 +28,17 @@ export default {
     }
     if (u.pathname === '/lotto' || u.pathname.startsWith('/lotto/')) {
       return Response.redirect('https://' + LOTTO + (u.pathname.slice(6) || '/') + u.search, 301);
+    }
+    // 드론 비행구역 앱 홍보 페이지: drone.baduri.kr 은 drone 폴더의 파일을 보여 줍니다 (방문 알림 없음).
+    if (u.hostname === DRONE) {
+      const a = new URL(u); a.pathname = '/drone' + u.pathname;
+      const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
+      if (!to) return r;
+      const l = new URL(to, a); if (l.pathname.startsWith('/drone/')) l.pathname = l.pathname.slice(6); // 폴더 이름이 주소에 드러나지 않게
+      return new Response(null, { status: r.status, headers: { Location: l.pathname + l.search } });
+    }
+    if (u.pathname === '/drone' || u.pathname.startsWith('/drone/')) {
+      return Response.redirect('https://' + DRONE + (u.pathname.slice(6) || '/') + u.search, 301);
     }
     if (u.hostname !== MAIN && (u.hostname.endsWith('.workers.dev') || u.hostname === 'www.' + MAIN)) {
       u.hostname = MAIN; u.protocol = 'https:'; u.port = '';
