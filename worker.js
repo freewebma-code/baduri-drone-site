@@ -5,6 +5,7 @@
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
 // 5) lotto.baduri.kr (럭키로또 앱 홍보 페이지)는 lotto 폴더를 보여 줍니다. baduri.kr/lotto/ 로 오면 lotto.baduri.kr 로 보냅니다.
 // 6) drone.baduri.kr/web 은 드론 비행구역 웹버전입니다. /api/notam 은 웹버전이 쓰는 항공고시보를 국토교통부 AIM에서 대신 받아 줍니다 (2분 동안 저장).
+// 7) saju.baduri.kr (바두리 도사 사주와 궁합)는 saju 폴더를 보여 줍니다. 입력한 생년월일은 서버로 오지 않습니다.
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
 //    Cloudflare 서버는 여러 곳이 함께 쓰는 주소라 ntfy 무료 한도에 걸리므로, ntfy 계정의 토큰을 NTFY_TOKEN(암호)으로 넣어 둡니다.
@@ -13,12 +14,13 @@ const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
 const LOTTO = 'lotto.' + MAIN;
 const DRONE = 'drone.' + MAIN;
+const SAJU = 'saju.' + MAIN;
 
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     // 옛 방식 주소(http://)로 들어오면 안전한 주소(https://)로 보냅니다.
-    if (u.protocol === 'http:' && (u.hostname === MAIN || u.hostname === LOTTO || u.hostname === DRONE)) {
+    if (u.protocol === 'http:' && (u.hostname === MAIN || u.hostname === LOTTO || u.hostname === DRONE || u.hostname === SAJU)) {
       u.protocol = 'https:'; u.port = '';
       return Response.redirect(u.toString(), 301);
     }
@@ -41,6 +43,17 @@ export default {
     }
     if (u.pathname === '/drone' || u.pathname.startsWith('/drone/')) {
       return Response.redirect('https://' + DRONE + (u.pathname.slice(6) || '/') + u.search, 301);
+    }
+    // 바두리 도사 사주와 궁합: saju.baduri.kr 은 saju 폴더의 파일을 보여 줍니다 (방문 알림 없음).
+    if (u.hostname === SAJU) {
+      const a = new URL(u); a.pathname = '/saju' + u.pathname;
+      const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
+      if (!to) return r;
+      const l = new URL(to, a); if (l.pathname.startsWith('/saju/')) l.pathname = l.pathname.slice(5); // 폴더 이름이 주소에 드러나지 않게
+      return new Response(null, { status: r.status, headers: { Location: l.pathname + l.search } });
+    }
+    if (u.pathname === '/saju' || u.pathname.startsWith('/saju/')) {
+      return Response.redirect('https://' + SAJU + (u.pathname.slice(5) || '/') + u.search, 301);
     }
     if (u.hostname !== MAIN && (u.hostname.endsWith('.workers.dev') || u.hostname === 'www.' + MAIN)) {
       u.hostname = MAIN; u.protocol = 'https:'; u.port = '';

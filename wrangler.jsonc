@@ -16,6 +16,7 @@
     { "pattern": "baduri.kr", "custom_domain": true },
     { "pattern": "www.baduri.kr", "custom_domain": true },
     { "pattern": "lotto.baduri.kr", "custom_domain": true },
-    { "pattern": "drone.baduri.kr", "custom_domain": true }
+    { "pattern": "drone.baduri.kr", "custom_domain": true },
+    { "pattern": "saju.baduri.kr", "custom_domain": true }
   ]
 }
