@@ -69,7 +69,10 @@ fetch('/updates.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()
     if(!li||k!==day){day=k;li=document.createElement('li');ol.append(li);if(m){const p=document.createElement('p'),t=el('time',`${m[1]}년 ${+m[2]}월 ${+m[3]}일`);t.dateTime=k;p.append(t);li.append(p)}}
     (u.items||[]).forEach(x=>ul.append(el('li',x)));li.append(el('h3',u.title),ul)});
   if(!list.length)return;
-  const open=()=>{if(!box.open)box.showModal();ol.scrollTop=0;ol.focus()};
+  // 아직 안 본 소식이 있으면 버튼에 NEW 표시를 반짝이고, 열어 보면 끈다
+  const top=list[0][0],mark=(top.date||'')+top.title,mem=v=>{try{return v?localStorage.setItem('news-seen',v):localStorage.getItem('news-seen')}catch{return null}};
+  if(mem()!==mark)links.forEach(a=>{a.classList.add('new');const i=el('i','NEW');i.className='dot';a.append(i)});
+  const open=()=>{mem(mark);links.forEach(a=>{a.classList.remove('new');a.querySelector('.dot')?.remove()});if(!box.open)box.showModal();ol.scrollTop=0;ol.focus()};
   links.forEach(a=>{a.hidden=false;a.onclick=e=>{e.preventDefault();open()}});box.onclick=e=>{if(e.target===box)box.close()};
   if(location.hash==='#updates')open()}).catch(()=>{});
 document.querySelectorAll('[data-soon]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('soon-'+a.dataset.soon).showModal()});
