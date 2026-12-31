@@ -10,7 +10,7 @@ else if(/Android/.test(navigator.userAgent))document.documentElement.classList.a
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div class="top"><img src="/icon.webp" alt="" width="36" height="36"><b>드론 비행구역</b><a class="menu" href="#updates" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.500 1.500h-15L6 17zM10 21h4"/></svg>업데이트 소식</a></div>
+  <div class="top"><img src="/icon.webp" alt="" width="36" height="36"><b>드론 비행구역</b><a class="menu" href="/news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.500 1.500h-15L6 17zM10 21h4"/></svg>업데이트 소식</a></div>
   <div class="lead"><div class="say"><h1>여기서<br>날려도 될까요?</h1>
     <p>앱을 열면 내 위치의 공역과 바람을 확인해서 바로 답해 드려요. 공역 지도를 읽을 줄 몰라도 괜찮아요.</p>
     <div class="btns"><a class="btn b-ios" href="#soon" data-soon="ios"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>iPhone · 준비 중</small>App Store</span></a><a class="btn b-and" href="/DroneZone-1.0.9.apk" download="DroneZone-1.0.9.apk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.5l1.7-3a.4.4 0 00-.7-.4l-1.8 3.1a10.6 10.6 0 00-9.6 0L5.4 6.1a.4.4 0 00-.7.4l1.7 3A9.7 9.7 0 001.5 17h21a9.7 9.7 0 00-4.9-7.5zM7 14.3a1 1 0 110-2 1 1 0 010 2zm10 0a1 1 0 110-2 1 1 0 010 2z"/></svg><span><small>Android</small>APK 받기</span></a><a class="btn b-web" href="/web"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M2 12h20M12 2c-5.300 5.600-5.300 14.400 0 20M12 2c5.300 5.600 5.300 14.400 0 20" fill="none" stroke="var(--cut)" stroke-width="1.700"/></svg><span><small>설치 없이</small>웹으로 바로 쓰기</span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
@@ -60,9 +60,9 @@ else if(/Android/.test(navigator.userAgent))document.documentElement.classList.a
 <dialog class="soon" id="soon-ios" aria-labelledby="soon-ios-t"><img src="/icon.webp" alt="" width="68" height="68"><h3 id="soon-ios-t">아이폰 앱은 준비 중이에요</h3><p>App Store 등록을 마무리하고 있어요.<br>곧 아이폰에서도 드론 비행구역을 만나실 수 있어요!</p><form method="dialog"><button>확인</button></form></dialog>
 <dialog class="soon" id="soon-android" aria-labelledby="soon-android-t"><img src="/icon.webp" alt="" width="68" height="68"><h3 id="soon-android-t">안드로이드 앱은 준비 중이에요</h3><p>곧 안드로이드에서도 드론 비행구역을 만나실 수 있어요!</p><form method="dialog"><button>확인</button></form></dialog>
 <dialog class="news" id="updates" aria-labelledby="news-t"><header><h2 id="news-t">업데이트 소식</h2><form method="dialog"><button aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></header><ol tabindex="-1"></ol><footer><p class="ph-ios">웹버전은 저절로 새 버전으로 바뀌어요. 아이폰 앱은 준비하고 있어요.</p><p class="ph-etc">새 기능을 쓰려면 <b>새 버전을 다운로드</b>해 설치해 주세요. 지우지 않고 그대로 덮어 설치하면 돼요. 웹버전은 저절로 바뀌어요.</p><a class="btn b-and" href="/DroneZone-1.0.9.apk" download="DroneZone-1.0.9.apk">새 버전 다운로드</a></footer></dialog>
-<script>/* 업데이트 소식: updates.json 에 적은 것을 최신 날짜부터 팝업으로 보여 준다. 받지 못하면 메뉴 버튼을 숨긴다 */
+<script>/* 업데이트 소식: updates.json 에 적은 것을 최신 날짜부터 팝업으로 보여 준다. 팝업이 안 되는 브라우저에서는 버튼이 원래 주소(/news)로 간다 */
 fetch('/updates.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
-  const box=document.getElementById('updates'),ol=box.querySelector('ol'),links=document.querySelectorAll('a[href="#updates"]'),el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+  const box=document.getElementById('updates'),ol=box.querySelector('ol'),links=document.querySelectorAll('.menu'),el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
   const list=(d.updates||[]).filter(u=>u&&u.title).map((u,i)=>[u,i]).sort((a,b)=>String(b[0].date||'').localeCompare(String(a[0].date||''))||a[1]-b[1]);
   // 같은 날 올린 소식은 날짜 하나 아래에 묶는다
   let day,li;list.forEach(([u])=>{const m=/^(\d+)-(\d+)-(\d+)/.exec(u.date||''),k=m?m[0]:'',ul=document.createElement('ul');
@@ -72,9 +72,10 @@ fetch('/updates.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()
   // 아직 안 본 소식이 있으면 버튼에 NEW 표시를 반짝이고, 열어 보면 끈다
   const top=list[0][0],mark=(top.date||'')+top.title,mem=v=>{try{return v?localStorage.setItem('news-seen',v):localStorage.getItem('news-seen')}catch{return null}};
   if(mem()!==mark)links.forEach(a=>{a.classList.add('new');const i=el('i','NEW');i.className='dot';a.append(i)});
-  const open=()=>{mem(mark);links.forEach(a=>{a.classList.remove('new');a.querySelector('.dot')?.remove()});if(!box.open)box.showModal();ol.scrollTop=0;ol.focus()};
-  links.forEach(a=>{a.hidden=false;a.onclick=e=>{e.preventDefault();open()}});box.onclick=e=>{if(e.target===box)box.close()};
+  const open=()=>{mem(mark);links.forEach(a=>{a.classList.remove('new');a.querySelector('.dot')?.remove()});if(!box.open)box.showModal();ol.scrollTop=0;ol.focus();
+    const b=box.getBoundingClientRect();return b.height>99&&box.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))}; // 정말 화면에 보이는지
+  links.forEach(a=>{a.onclick=e=>{let ok;try{ok=open()}catch(x){}if(ok)e.preventDefault()}});box.onclick=e=>{if(e.target===box)box.close()};
   if(location.hash==='#updates')open()}).catch(()=>{});
-document.querySelectorAll('[data-soon]').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById('soon-'+a.dataset.soon).showModal()});
+document.querySelectorAll('[data-soon]').forEach(a=>a.onclick=e=>{e.preventDefault();const d=document.getElementById('soon-'+a.dataset.soon);if(d.showModal)d.showModal();else alert(d.querySelector('h3').textContent)});
 document.querySelectorAll('.soon').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()})</script>
 </body></html>
