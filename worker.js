@@ -81,7 +81,7 @@ const NOTAM_KEYS = ['SEQ', 'NOTAM_NO', 'QCODE', 'ECODE', 'FULL_TEXT', 'EFFECTIVE
 async function aimPage(now, p) {
   const day = t => new Date(t).toISOString().slice(0, 10);
   const q = new URLSearchParams({ sch_inorout: 'D', search_type: 'V', sch_from_date: day(now), sch_from_time: '0000', sch_to_date: day(now + 1728e5), sch_to_time: '2359', sch_series: '', sch_snow_series: '', sch_select: '', sch_elevation_min: '', sch_elevation_max: '', sch_airport: '', sch_full_text: '', sch_notam_no: '', ibpage: String(p) });
-  for (const a of ['RP', 'RR', 'RT']) q.append('sch_airspace', a);
+  for (const a of ['RP', 'RR', 'RT', 'RD']) q.append('sch_airspace', a);
   const r = await fetch(AIM, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: q.toString(), signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error('AIM ' + r.status);
   const d = await r.json(); if (!Array.isArray(d.DATA)) throw new Error('AIM format');
