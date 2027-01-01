@@ -116,7 +116,7 @@ function kmaBase(now, back) {
 }
 async function kmaGet(key, b, nx, ny) {
   const k = /%[0-9a-f]{2}/i.test(key) ? key : encodeURIComponent(key);
-  const r = await fetch(`${KMA}?serviceKey=${k}&dataType=JSON&pageNo=1&numOfRows=1500&base_date=${b.date}&base_time=${b.time}&nx=${nx}&ny=${ny}`, { signal: AbortSignal.timeout(6000) });
+  const r = await fetch(`${KMA}?serviceKey=${k}&dataType=JSON&pageNo=1&numOfRows=1500&base_date=${b.date}&base_time=${b.time}&nx=${nx}&ny=${ny}`, { signal: AbortSignal.timeout(3500) });
   const x = await r.text(); let d; try { d = JSON.parse(x).response; } catch { /* 오류는 XML로 오기도 한다 */ }
   const items = d?.body?.items?.item; if (!Array.isArray(items)) throw new Error('KMA ' + r.status + ' ' + (d?.header?.resultCode ?? ''));
   const hours = {}, at = { TMP: 0, WSD: 1, PTY: 2, POP: 3 };
@@ -134,13 +134,20 @@ async function kma(req, u, env, ctx) {
   const now = Date.now(), b = kmaBase(now, 0), id = new Request(`https://${DRONE}/api/kma?nx=${nx}&ny=${ny}&b=${b.date}${b.time}`), hit = await caches.default.match(id);
   const send = (body) => answer(200, body, 'public, max-age=600');
   if (hit) return send(await hit.json());
-  for (const back of [0, 1]) try {
+  // 마지막으로 받은 것도 9시간 남겨 둔다. 기상청이 가끔 멈출 때 기다리게 하지 않으려는 것
+  const last = new Request(`https://${DRONE}/api/kma?nx=${nx}&ny=${ny}&last`);
+  let back = 0;
+  for (let n = 0; n < 2; n++) try {
     const x = kmaBase(now, back), body = { base: x.date + x.time, hours: await kmaGet(env.KMA_KEY.trim(), x, nx, ny) };
     // 새 발표가 늦어 앞 발표로 답했으면 10분만 저장한다
-    const keep = back ? 600 : Math.max(60, Math.round((b.next - now) / 1000));
-    ctx.waitUntil(caches.default.put(id, answer(200, body, 'public, max-age=' + keep)));
+    const keep = back ? 600 : Math.max(60, Math.round((b.next - now) / 1000)), put = (k, sec) => caches.default.put(k, answer(200, body, 'public, max-age=' + sec));
+    ctx.waitUntil(Promise.all([put(id, keep), put(last, 32400)]));
     return send(body);
-  } catch (e) { console.log('kma', e.name === 'TimeoutError' ? 'timeout' : e.message.slice(0, 40)); if (e.name === 'TimeoutError') break; }
+  } catch (e) {
+    console.log('kma', e.name === 'TimeoutError' ? 'timeout' : e.message.slice(0, 40));
+    if (e.name !== 'TimeoutError') back = 1;
+    const old = n || await caches.default.match(last); if (old && !n) return answer(200, await old.json(), 'public, max-age=60');
+  }
   return answer(502, { error: '기상청 예보를 받지 못했어요' }, 'no-store');
 }
 
