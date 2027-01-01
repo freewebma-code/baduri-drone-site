@@ -4,7 +4,7 @@
 //    필요한 열쇠 GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET 은 Cloudflare 설정(변수 및 암호)에 넣어 둡니다.
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
 // 5) lotto.baduri.kr (럭키로또 앱 홍보 페이지)는 lotto 폴더를 보여 줍니다. baduri.kr/lotto/ 로 오면 lotto.baduri.kr 로 보냅니다.
-// 6) drone.baduri.kr/web 은 드론 비행구역 웹버전입니다. /api/notam 은 웹버전이 쓰는 항공고시보를 국토교통부 AIM에서 대신 받아 줍니다 (2분 동안 저장).
+// 6) drone.baduri.kr/web 은 드론 비행구역 웹버전입니다. /api/notam 은 웹버전이 쓰는 항공고시보를 국토교통부 AIM에서 대신 받아 줍니다 (2분 동안 저장). /api/kma 는 앱과 웹이 쓰는 기상청 단기예보를 대신 받아 줍니다.
 // 7) saju.baduri.kr (바두리 도사 사주와 궁합)는 saju 폴더를 보여 줍니다. 입력한 생년월일은 서버로 오지 않습니다.
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
@@ -38,6 +38,7 @@ export default {
     // 드론 비행구역 앱 홍보 페이지: drone.baduri.kr 은 drone 폴더의 파일을 보여 줍니다.
     if (u.hostname === DRONE) {
       if (u.pathname === '/api/notam') return notam(req, ctx);
+      if (u.pathname === '/api/kma') return kma(req, u, env, ctx);
       const a = new URL(u); a.pathname = '/drone' + u.pathname;
       const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
       if (!to) return visit(req, u, r, env, ctx);
@@ -102,6 +103,45 @@ async function notam(req, ctx) {
     ctx.waitUntil(caches.default.put(key, res.clone()));
     return res;
   } catch (e) { console.log('notam', e.message); return answer(502, { error: '항공고시보를 받지 못했어요' }, 'no-store'); }
+}
+
+/* 드론 비행구역의 기상청 단기예보 ─────────────────────────── */
+// 공공데이터포털 인증키(KMA_KEY)는 Cloudflare 설정(변수 및 암호)에만 둡니다. 앱과 웹은 5km 칸 번호(nx, ny)만 보내고, 여기서는 남기지 않습니다.
+// 하루 1만 번 한도가 있어 같은 칸은 다음 발표 때까지 저장해 둔 것으로 답합니다. 못 받으면 앱은 다른 예보만으로 계산합니다.
+const KMA = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst';
+/** 발표는 2시부터 3시간마다. 10분 뒤부터 받을 수 있어 12분을 기다린다. back: 몇 번 앞 발표인지 */
+function kmaBase(now, back) {
+  const K = 324e5, H = 36e5, S = 3 * H, t = now + K - 72e4 - 2 * H, at = Math.floor(t / S) * S + 2 * H - back * S, d = new Date(at).toISOString();
+  return { date: d.slice(0, 10).replaceAll('-', ''), time: d.slice(11, 13) + '00', next: Math.floor(t / S) * S + 5 * H + 72e4 - K };
+}
+async function kmaGet(key, b, nx, ny) {
+  const k = /%[0-9a-f]{2}/i.test(key) ? key : encodeURIComponent(key);
+  const r = await fetch(`${KMA}?serviceKey=${k}&dataType=JSON&pageNo=1&numOfRows=1500&base_date=${b.date}&base_time=${b.time}&nx=${nx}&ny=${ny}`, { signal: AbortSignal.timeout(6000) });
+  const x = await r.text(); let d; try { d = JSON.parse(x).response; } catch { /* 오류는 XML로 오기도 한다 */ }
+  const items = d?.body?.items?.item; if (!Array.isArray(items)) throw new Error('KMA ' + r.status + ' ' + (d?.header?.resultCode ?? ''));
+  const hours = {}, at = { TMP: 0, WSD: 1, PTY: 2, POP: 3 };
+  for (const i of items) if (i.category in at) { const v = Number(i.fcstValue), t = `${i.fcstDate.slice(0, 4)}-${i.fcstDate.slice(4, 6)}-${i.fcstDate.slice(6)}T${i.fcstTime.slice(0, 2)}:00`; (hours[t] ??= [null, null, null, null])[at[i.category]] = Number.isFinite(v) && Math.abs(v) < 900 ? v : null; }
+  if (Object.keys(hours).length < 24) throw new Error('KMA partial');
+  return hours;
+}
+async function kma(req, u, env, ctx) {
+  // 앱은 주소가 달라서(capacitor://) 누구나 읽을 수 있게 둡니다. 공개 예보라 숨길 것이 없습니다
+  const answer = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache, 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' } });
+  if (req.method !== 'GET') return answer(405, { error: 'GET only' }, 'no-store');
+  const n = k => /^\d{1,3}$/.test(u.searchParams.get(k) || '') ? +u.searchParams.get(k) : 0, nx = n('nx'), ny = n('ny');
+  if (nx < 1 || nx > 149 || ny < 1 || ny > 253) return answer(400, { error: '예보 구역이 아니에요' }, 'no-store');
+  if (!env.KMA_KEY) return answer(503, { error: '기상청 예보를 준비하고 있어요' }, 'no-store');
+  const now = Date.now(), b = kmaBase(now, 0), id = new Request(`https://${DRONE}/api/kma?nx=${nx}&ny=${ny}&b=${b.date}${b.time}`), hit = await caches.default.match(id);
+  const send = (body) => answer(200, body, 'public, max-age=600');
+  if (hit) return send(await hit.json());
+  for (const back of [0, 1]) try {
+    const x = kmaBase(now, back), body = { base: x.date + x.time, hours: await kmaGet(env.KMA_KEY.trim(), x, nx, ny) };
+    // 새 발표가 늦어 앞 발표로 답했으면 10분만 저장한다
+    const keep = back ? 600 : Math.max(60, Math.round((b.next - now) / 1000));
+    ctx.waitUntil(caches.default.put(id, answer(200, body, 'public, max-age=' + keep)));
+    return send(body);
+  } catch (e) { console.log('kma', e.name === 'TimeoutError' ? 'timeout' : e.message.slice(0, 40)); if (e.name === 'TimeoutError') break; }
+  return answer(502, { error: '기상청 예보를 받지 못했어요' }, 'no-store');
 }
 
 /* 방문 알림 ─────────────────────────────────────────────── */
