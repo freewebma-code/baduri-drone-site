@@ -26,6 +26,9 @@ function words(v, name, min, max) {
   if (s.length > max) throw new Stop(400, `${name} ${max}자까지 적을 수 있어요`);
   return s;
 }
+/** 바로 보이는 댓글 가운데 욕설이나 광고 주소가 든 것은 관리자가 먼저 본다. 막지 않고 미루기만 하므로 잘못 걸려도 글은 남는다 */
+const RUDE = /씨발|씨팔|시발(?![점역])|시팔|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|ㅈㄹ|개새|새끼|좆|존나|졸라|ㅈㄴ|썅|미친[년놈]|걸레|창녀|보지[를가는]|자지[를가는]|섹스|야동|성인방|니애미|니미|느금|엠창|꺼져|죽어|뒤져|뒈져|장애인|짱깨|쪽바리|fuck|shit|bitch|porn|sex|https?:|www\.|\.(com|net|kr|io|me|ly)\b|카톡|텔레그램|010[\s-]?\d{4}/i;
+export const rude = (...v) => v.some(s => RUDE.test(s) || RUDE.test(s.replace(/[\d_.,!?~^*@#\-]/g, '')));
 const line = (v, name, min, max) => words(String(v ?? '').replace(/\s+/g, ' '), name, min, max);
 const password = v => { const s = String(v ?? ''); if (s.length < 4 || s.length > 30) throw new Stop(400, '비밀번호를 4자 이상으로 적어 주세요'); return s; };
 /** 사진에 숨은 정보(찍은 곳, 기기)를 지운다. 사진 파일이 아니면 null */
@@ -159,7 +162,7 @@ async function visitor(req, path, env) {
     if (path === 'delete') { await remove(env, b.kind, x); return { ok: true }; }
     await ban();
     // 공개된 뒤에 내용을 바꿔치기하지 못하게 다시 확인받는다. 댓글은 바로 보이던 것이라 그대로 두되, 가려진 것은 풀리지 않는다
-    const state = x.state === 'hidden' ? 'hidden' : x.parent ? x.state : 'new';
+    const state = x.state === 'hidden' ? 'hidden' : x.parent && !rude(text, x.nick) ? x.state : 'new';
     await db.prepare(`UPDATE ${t} SET text = ?, state = ?, miss = 0 WHERE id = ?`).bind(text, state, x.id).run();
     if (b.kind === 'comment') await recount(db, x.place);
     return { ok: true, wait: state === 'new' };
@@ -179,7 +182,7 @@ async function visitor(req, path, env) {
     const text = words(b.text, '코멘트를', 2, 200), nick = line(b.nick, '닉네임을', 1, 12), pass = password(b.pass), p = await live(part[0]);
     if (b.parent && !await db.prepare("SELECT 1 FROM comments WHERE id = ? AND place = ? AND parent IS NULL AND state = 'live'").bind(String(b.parent), p.id).first()) throw new Stop(404, '이미 지워진 글이에요');
     await ban(); await count('comment');
-    const id = crypto.randomUUID(), state = b.parent ? 'live' : 'new';
+    const id = crypto.randomUUID(), state = b.parent && !rude(text, nick) ? 'live' : 'new';
     await db.prepare('INSERT INTO comments (id, place, parent, text, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, b.parent ? String(b.parent) : null, text, nick, await hash(env, pass), dev, state, now).run();
     await recount(db, p.id);
     return { id, wait: state === 'new' };
