@@ -26,8 +26,8 @@ function words(v, name, min, max) {
   if (s.length > max) throw new Stop(400, `${name} ${max}자까지 적을 수 있어요`);
   return s;
 }
-/** 바로 보이는 댓글 가운데 욕설이나 광고 주소가 든 것은 관리자가 먼저 본다. 막지 않고 미루기만 하므로 잘못 걸려도 글은 남는다 */
-const RUDE = /씨발|씨팔|시발(?![점역])|시팔|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|ㅈㄹ|개새|새끼|좆|존나|졸라|ㅈㄴ|썅|미친[년놈]|걸레|창녀|보지[를가는]|자지[를가는]|섹스|야동|성인방|니애미|니미|느금|엠창|꺼져|죽어|뒤져|뒈져|장애인|짱깨|쪽바리|fuck|shit|bitch|porn|sex|https?:|www\.|\.(com|net|kr|io|me|ly)\b|카톡|텔레그램|010[\s-]?\d{4}/i;
+/** 글은 올리면 바로 보인다. 욕설이나 광고 주소가 든 것만 관리자가 먼저 본다. 막지 않고 미루기만 하므로 잘못 걸려도 글은 남는다 */
+const RUDE = /씨발|씨팔|시발(?![점역])|시팔|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|ㅈㄹ|개새|새끼|좆|존나|졸라|ㅈㄴ|썅|미친[년놈]|걸레|창녀|섹스|야동|성인방|니애미|니미|느금|엠창|꺼져|죽어|뒤져|뒈져|짱깨|쪽바리|fuck|shit|bitch|porn|sex|https?:|www\.|\.(com|net|kr|io|me|ly)\b|카톡|텔레그램|010[\s-]?\d{4}/i;
 export const rude = (...v) => v.some(s => RUDE.test(s) || RUDE.test(s.replace(/[\d_.,!?~^*@#\-]/g, '')));
 const line = (v, name, min, max) => words(String(v ?? '').replace(/\s+/g, ' '), name, min, max);
 const password = v => { const s = String(v ?? ''); if (s.length < 4 || s.length > 30) throw new Stop(400, '비밀번호를 4자 이상으로 적어 주세요'); return s; };
@@ -129,12 +129,12 @@ async function visitor(req, path, env) {
       const c = cleanJpeg(new Uint8Array(await x.arrayBuffer())); if (!c) throw new Stop(400, '사진 파일을 읽지 못했어요'); pics.push(c);
     }
     await ban(); await count('place');
-    const id = crypto.randomUUID(), drop = () => Promise.all(pics.map((_, i) => env.SPOTS_PHOTOS.delete(key(id, i))));
+    const id = crypto.randomUUID(), state = rude(name, text, nick) ? 'new' : 'live', drop = () => Promise.all(pics.map((_, i) => env.SPOTS_PHOTOS.delete(key(id, i))));
     try {
       await Promise.all(pics.map((p, i) => env.SPOTS_PHOTOS.put(key(id, i), p)));
-      await db.prepare('INSERT INTO places (id, lat, lon, name, addr, text, photos, nick, pass, dev, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, +lat.toFixed(5), +lon.toFixed(5), name, addr, text, pics.map((_, i) => i).join(','), nick, await hash(env, pass), dev, now).run();
+      await db.prepare('INSERT INTO places (id, lat, lon, name, addr, text, photos, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, +lat.toFixed(5), +lon.toFixed(5), name, addr, text, pics.map((_, i) => i).join(','), nick, await hash(env, pass), dev, state, now).run();
     } catch (e) { await drop().catch(() => {}); throw e; }
-    return { id };
+    return { id, wait: state === 'new' };
   }
   const b = await body(req);
   if (path === 'report') {
@@ -162,7 +162,7 @@ async function visitor(req, path, env) {
     if (path === 'delete') { await remove(env, b.kind, x); return { ok: true }; }
     await ban();
     // 공개된 뒤에 내용을 바꿔치기하지 못하게 다시 확인받는다. 댓글은 바로 보이던 것이라 그대로 두되, 가려진 것은 풀리지 않는다
-    const state = x.state === 'hidden' ? 'hidden' : x.parent && !rude(text, x.nick) ? x.state : 'new';
+    const state = x.state === 'live' && rude(text, x.nick) ? 'new' : x.state; // 가려졌거나 확인을 기다리는 글은 고쳐도 저절로 풀리지 않는다
     await db.prepare(`UPDATE ${t} SET text = ?, state = ?, miss = 0 WHERE id = ?`).bind(text, state, x.id).run();
     if (b.kind === 'comment') await recount(db, x.place);
     return { ok: true, wait: state === 'new' };
@@ -182,7 +182,7 @@ async function visitor(req, path, env) {
     const text = words(b.text, '코멘트를', 2, 200), nick = line(b.nick, '닉네임을', 1, 12), pass = password(b.pass), p = await live(part[0]);
     if (b.parent && !await db.prepare("SELECT 1 FROM comments WHERE id = ? AND place = ? AND parent IS NULL AND state = 'live'").bind(String(b.parent), p.id).first()) throw new Stop(404, '이미 지워진 글이에요');
     await ban(); await count('comment');
-    const id = crypto.randomUUID(), state = b.parent && !rude(text, nick) ? 'live' : 'new';
+    const id = crypto.randomUUID(), state = rude(text, nick) ? 'new' : 'live';
     await db.prepare('INSERT INTO comments (id, place, parent, text, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, b.parent ? String(b.parent) : null, text, nick, await hash(env, pass), dev, state, now).run();
     await recount(db, p.id);
     return { id, wait: state === 'new' };
