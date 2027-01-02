@@ -12,6 +12,9 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  // 드론 비행구역 '인기 장소': 글은 D1, 사진은 KV에 둡니다.
+  "d1_databases": [{ "binding": "SPOTS_DB", "database_name": "drone-spots", "database_id": "b6823a6f-0a02-4822-82c6-275476633a79" }],
+  "kv_namespaces": [{ "binding": "SPOTS_PHOTOS", "id": "61307bb4368847509958fa04f6aa936f" }],
   "routes": [
     { "pattern": "baduri.kr", "custom_domain": true },
     { "pattern": "www.baduri.kr", "custom_domain": true },

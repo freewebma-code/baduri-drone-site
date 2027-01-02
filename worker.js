@@ -5,6 +5,7 @@
 // 3) 나머지는 홈페이지 파일을 그대로 보여 줍니다.
 // 5) lotto.baduri.kr (럭키로또 앱 홍보 페이지)는 lotto 폴더를 보여 줍니다. baduri.kr/lotto/ 로 오면 lotto.baduri.kr 로 보냅니다.
 // 6) drone.baduri.kr/web 은 드론 비행구역 웹버전입니다. /api/notam 은 웹버전이 쓰는 항공고시보를 국토교통부 AIM에서 대신 받아 줍니다 (2분 동안 저장). /api/kma 는 앱과 웹이 쓰는 기상청 단기예보를 대신 받아 줍니다.
+// 8) drone.baduri.kr 의 '인기 장소'(/api/spots)는 spots.js 가 맡습니다. 글은 D1, 사진은 KV에 둡니다. 관리자 화면(/admin)은 login.js 가 GitHub 로그인으로 본인인지 확인합니다.
 // 7) saju.baduri.kr (바두리 도사 사주와 궁합)는 saju 폴더를 보여 줍니다. 입력한 생년월일은 서버로 오지 않습니다.
 // 4) 손님이 홈페이지에 들어오면 사장님 핸드폰(ntfy 앱)으로 알림을 보냅니다.
 //    Cloudflare 설정(변수 및 암호)에 NTFY_TOPIC 을 넣어 두면 켜지고, 지우면 꺼집니다.
@@ -12,6 +13,9 @@
 //    baduri.kr, saju, lotto, drone 네 사이트 모두 알리고, 알림 제목에 들어온 사이트의 이름과 주소가 뜹니다.
 //    같은 손님은 사이트마다 30분에 한 번만 알리고, 검색 로봇 방문은 알리지 않습니다.
 //    손님의 IP 주소는 baduri.kr 알림에만 들어갑니다. 나머지는 개인정보 안내에 맞춰 넣지 않습니다.
+import { spots } from './spots.js';
+import { isAdmin, login, MARK } from './login.js';
+
 const MAIN = 'baduri.kr';
 const ORIGIN = 'https://' + MAIN;
 const LOTTO = 'lotto.' + MAIN;
@@ -39,6 +43,13 @@ export default {
     if (u.hostname === DRONE) {
       if (u.pathname === '/api/notam') return notam(req, ctx);
       if (u.pathname === '/api/kma') return kma(req, u, env, ctx);
+      if (u.pathname === '/api/spots' || u.pathname.startsWith('/api/spots/')) return spots(req, u, env);
+      if (u.pathname === '/admin' || u.pathname === '/admin.html' || u.pathname.startsWith('/admin/')) {
+        if (u.pathname.startsWith('/admin/api/')) return spots(req, u, env, { admin: await isAdmin(req, env) });
+        const l = await login(req, u, env); if (l) return l;
+        const r = await env.ASSETS.fetch(new Request(u.origin + '/drone/admin', req)), b = new Response(r.body, r);
+        b.headers.set('Cache-Control', 'no-store'); b.headers.set('X-Robots-Tag', 'noindex'); b.headers.set('X-Frame-Options', 'DENY'); return b;
+      }
       const a = new URL(u); a.pathname = '/drone' + u.pathname;
       const r = await env.ASSETS.fetch(new Request(a.toString(), req)), to = r.headers.get('Location');
       if (!to) return visit(req, u, r, env, ctx);
@@ -64,6 +75,8 @@ export default {
       return Response.redirect(u.toString(), 301);
     }
     if (u.pathname === '/auth') return auth(u, env);
+    // 드론 관리자 로그인도 같은 주소로 돌아옵니다. 확인은 drone.baduri.kr 에서 합니다.
+    if (u.pathname === '/callback' && u.searchParams.get('state')?.startsWith(MARK)) return new Response(null, { status: 302, headers: { Location: 'https://' + DRONE + '/admin/callback' + u.search, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     if (u.pathname === '/callback') return callback(req, u, env);
     if (u.pathname === '/__notify-test' && env.NTFY_TOPIC && u.searchParams.get('t') === env.NTFY_TOPIC) {
       const r = await notify(req, env);
