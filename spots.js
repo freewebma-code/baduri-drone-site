@@ -26,9 +26,10 @@ function words(v, name, min, max) {
   if (s.length > max) throw new Stop(400, `${name} ${max}자까지 적을 수 있어요`);
   return s;
 }
-/** 글은 올리면 바로 보인다. 욕설이나 광고 주소가 든 것만 관리자가 먼저 본다. 막지 않고 미루기만 하므로 잘못 걸려도 글은 남는다 */
+/** 글은 올리면 바로 보이고, 신고가 쌓일 때만 감춘다. 욕설, 링크, 전화번호가 든 글은 기다리게 하지 않고 고쳐 쓰라고 바로 알린다 */
 const RUDE = /씨발|씨팔|시발(?![점역])|시팔|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|지랄|ㅈㄹ|개새|새끼|좆|존나|졸라|ㅈㄴ|썅|미친[년놈]|걸레|창녀|섹스|야동|성인방|니애미|니미|느금|엠창|꺼져|죽어|뒤져|뒈져|짱깨|쪽바리|fuck|shit|bitch|porn|sex|https?:|www\.|\.(com|net|kr|io|me|ly)\b|카톡|텔레그램|010[\s-]?\d{4}/i;
 export const rude = (...v) => v.some(s => RUDE.test(s) || RUDE.test(s.replace(/[\d_.,!?~^*@#\-]/g, '')));
+const polite = (...v) => { if (rude(...v)) throw new Stop(400, '욕설, 링크, 전화번호는 빼고 적어 주세요'); };
 const line = (v, name, min, max) => words(String(v ?? '').replace(/\s+/g, ' '), name, min, max);
 const password = v => { const s = String(v ?? ''); if (s.length < 4 || s.length > 30) throw new Stop(400, '비밀번호를 4자 이상으로 적어 주세요'); return s; };
 /** 사진에 숨은 정보(찍은 곳, 기기)를 지운다. 사진 파일이 아니면 null */
@@ -90,18 +91,18 @@ async function visitor(req, path, env) {
   const raw = req.headers.get('X-Device') || '', dev = /^[\w-]{20,64}$/.test(raw) ? await mark(env, 'dev', raw) : '';
   const who = async d => (await mark(env, 'who', d)).slice(0, 12); // 글쓴이를 가려 볼 수 있게 내보내는 번호. 기기 번호로 되돌릴 수 없다
   const avg = p => p.n >= ENOUGH ? Math.round(p.sum / p.n * 10) / 10 : null;
-  const show = async p => ({ id: p.id, lat: p.lat, lon: p.lon, name: p.name, addr: p.addr, text: p.text, photos: p.state === 'live' ? list(p.photos) : [], nick: p.nick, who: await who(p.dev), t: p.t, n: p.n, avg: avg(p), c: p.c, mine: !!dev && p.dev === dev, wait: p.state !== 'live' });
+  const show = async p => ({ id: p.id, lat: p.lat, lon: p.lon, name: p.name, addr: p.addr, text: p.text, photos: list(p.photos), nick: p.nick, who: await who(p.dev), t: p.t, n: p.n, avg: avg(p), c: p.c, mine: !!dev && p.dev === dev });
   if (get && !path) {
     // 몇 명만 준 만점이 위로 가지 않게, 모두에게 3.5점 다섯 개가 있는 것으로 치고 줄 세운다
-    const { results } = await db.prepare("SELECT * FROM places WHERE state = 'live' OR (dev = ? AND state = 'new') ORDER BY (17.5 + sum) / (5.0 + n) DESC, t DESC LIMIT 300").bind(dev || '-').all();
+    const { results } = await db.prepare("SELECT * FROM places WHERE state = 'live' ORDER BY (17.5 + sum) / (5.0 + n) DESC, t DESC LIMIT 300").all();
     return { list: await Promise.all(results.map(show)) };
   }
   if (get && part.length === 1) {
-    const p = await db.prepare("SELECT * FROM places WHERE id = ? AND (state = 'live' OR (dev = ? AND state = 'new'))").bind(path, dev || '-').first();
-    if (!p) throw new Stop(404, '지워졌거나 아직 공개되지 않은 장소예요');
-    const { results } = await db.prepare("SELECT c.*, s.v FROM comments c LEFT JOIN stars s ON s.place = c.place AND s.dev = c.dev WHERE c.place = ? AND (c.state = 'live' OR (c.dev = ? AND c.state = 'new')) ORDER BY c.t LIMIT 500").bind(path, dev || '-').all();
+    const p = await db.prepare("SELECT * FROM places WHERE id = ? AND state = 'live'").bind(path).first();
+    if (!p) throw new Stop(404, '지워졌거나 신고로 감춘 장소예요');
+    const { results } = await db.prepare("SELECT c.*, s.v FROM comments c LEFT JOIN stars s ON s.place = c.place AND s.dev = c.dev WHERE c.place = ? AND c.state = 'live' ORDER BY c.t LIMIT 500").bind(path).all();
     const my = dev ? await db.prepare('SELECT v FROM stars WHERE place = ? AND dev = ?').bind(path, dev).first() : null;
-    const comments = await Promise.all(results.map(async c => ({ id: c.id, parent: c.parent, text: c.text, nick: c.nick, who: await who(c.dev), t: c.t, v: c.parent ? null : c.v, mine: !!dev && c.dev === dev, host: c.dev === p.dev, wait: c.state !== 'live' })));
+    const comments = await Promise.all(results.map(async c => ({ id: c.id, parent: c.parent, text: c.text, nick: c.nick, who: await who(c.dev), t: c.t, v: c.parent ? null : c.v, mine: !!dev && c.dev === dev, host: c.dev === p.dev })));
     return { place: await show(p), comments, my: my?.v ?? 0 };
   }
   if (req.method !== 'POST') throw new Stop(405, '잘못된 요청이에요');
@@ -114,7 +115,7 @@ async function visitor(req, path, env) {
     await db.batch([db.prepare('INSERT INTO hits (who, what, t) VALUES (?, ?, ?)').bind(from, what, now), db.prepare('DELETE FROM hits WHERE t < ?').bind(now - DAY)]);
   };
   const ban = async () => { if (await db.prepare('SELECT 1 FROM banned WHERE dev = ?').bind(dev).first()) throw new Stop(403, '글쓰기가 막힌 기기예요'); };
-  const live = async id => { const p = await db.prepare("SELECT * FROM places WHERE id = ? AND state = 'live'").bind(id).first(); if (!p) throw new Stop(404, '지워졌거나 아직 공개되지 않은 장소예요'); return p; };
+  const live = async id => { const p = await db.prepare("SELECT * FROM places WHERE id = ? AND state = 'live'").bind(id).first(); if (!p) throw new Stop(404, '지워졌거나 신고로 감춘 장소예요'); return p; };
 
   if (!path) {
     if (+(req.headers.get('Content-Length') || 0) > PHOTOS * PHOTO_MAX + 2e4) throw new Stop(413, '사진이 너무 커요');
@@ -122,6 +123,7 @@ async function visitor(req, path, env) {
     const lat = Number(f.get('lat') || NaN), lon = Number(f.get('lon') || NaN);
     if (!(lat > 32 && lat < 39 && lon > 124 && lon < 132.5)) throw new Stop(400, '우리나라 안의 장소만 올릴 수 있어요');
     const name = line(f.get('name'), '제목을', 2, 30), addr = line(f.get('addr'), '주소를', 0, 100), text = words(f.get('text'), '내용을', 2, 500), nick = line(f.get('nick'), '닉네임을', 1, 12), pass = password(f.get('pass'));
+    polite(name, text, nick);
     const files = f.getAll('photo'); if (files.length > PHOTOS) throw new Stop(400, `사진은 ${PHOTOS}장까지 올릴 수 있어요`);
     const pics = [];
     for (const x of files) {
@@ -129,12 +131,12 @@ async function visitor(req, path, env) {
       const c = cleanJpeg(new Uint8Array(await x.arrayBuffer())); if (!c) throw new Stop(400, '사진 파일을 읽지 못했어요'); pics.push(c);
     }
     await ban(); await count('place');
-    const id = crypto.randomUUID(), state = rude(name, text, nick) ? 'new' : 'live', drop = () => Promise.all(pics.map((_, i) => env.SPOTS_PHOTOS.delete(key(id, i))));
+    const id = crypto.randomUUID(), drop = () => Promise.all(pics.map((_, i) => env.SPOTS_PHOTOS.delete(key(id, i))));
     try {
       await Promise.all(pics.map((p, i) => env.SPOTS_PHOTOS.put(key(id, i), p)));
-      await db.prepare('INSERT INTO places (id, lat, lon, name, addr, text, photos, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, +lat.toFixed(5), +lon.toFixed(5), name, addr, text, pics.map((_, i) => i).join(','), nick, await hash(env, pass), dev, state, now).run();
+      await db.prepare('INSERT INTO places (id, lat, lon, name, addr, text, photos, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, +lat.toFixed(5), +lon.toFixed(5), name, addr, text, pics.map((_, i) => i).join(','), nick, await hash(env, pass), dev, 'live', now).run();
     } catch (e) { await drop().catch(() => {}); throw e; }
-    return { id, wait: state === 'new' };
+    return { id };
   }
   const b = await body(req);
   if (path === 'report') {
@@ -161,11 +163,10 @@ async function visitor(req, path, env) {
     }
     if (path === 'delete') { await remove(env, b.kind, x); return { ok: true }; }
     await ban();
-    // 공개된 뒤에 내용을 바꿔치기하지 못하게 다시 확인받는다. 댓글은 바로 보이던 것이라 그대로 두되, 가려진 것은 풀리지 않는다
-    const state = x.state === 'live' && rude(text, x.nick) ? 'new' : x.state; // 가려졌거나 확인을 기다리는 글은 고쳐도 저절로 풀리지 않는다
-    await db.prepare(`UPDATE ${t} SET text = ?, state = ?, miss = 0 WHERE id = ?`).bind(text, state, x.id).run();
+    polite(text); // 신고로 감춘 글은 고쳐도 저절로 풀리지 않는다
+    await db.prepare(`UPDATE ${t} SET text = ?, miss = 0 WHERE id = ?`).bind(text, x.id).run();
     if (b.kind === 'comment') await recount(db, x.place);
-    return { ok: true, wait: state === 'new' };
+    return { ok: true };
   }
   if (part.length === 2 && part[1] === 'stars') {
     if (![1, 2, 3, 4, 5].includes(b.v)) throw new Stop(400, '별점을 골라 주세요');
@@ -179,13 +180,13 @@ async function visitor(req, path, env) {
     return { n: q.n, avg: avg(q), my: b.v };
   }
   if (part.length === 2 && part[1] === 'comments') {
-    const text = words(b.text, '코멘트를', 2, 200), nick = line(b.nick, '닉네임을', 1, 12), pass = password(b.pass), p = await live(part[0]);
+    const text = words(b.text, '코멘트를', 2, 200), nick = line(b.nick, '닉네임을', 1, 12), pass = password(b.pass), p = await live(part[0]); polite(text, nick);
     if (b.parent && !await db.prepare("SELECT 1 FROM comments WHERE id = ? AND place = ? AND parent IS NULL AND state = 'live'").bind(String(b.parent), p.id).first()) throw new Stop(404, '이미 지워진 글이에요');
     await ban(); await count('comment');
-    const id = crypto.randomUUID(), state = rude(text, nick) ? 'new' : 'live';
-    await db.prepare('INSERT INTO comments (id, place, parent, text, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, b.parent ? String(b.parent) : null, text, nick, await hash(env, pass), dev, state, now).run();
+    const id = crypto.randomUUID();
+    await db.prepare('INSERT INTO comments (id, place, parent, text, nick, pass, dev, state, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, p.id, b.parent ? String(b.parent) : null, text, nick, await hash(env, pass), dev, 'live', now).run();
     await recount(db, p.id);
-    return { id, wait: state === 'new' };
+    return { id };
   }
   throw new Stop(404, '잘못된 요청이에요');
 }
